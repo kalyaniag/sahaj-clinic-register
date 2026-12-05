@@ -1,6 +1,8 @@
 {
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/prototype", "destination": "/" }
+  "redirects": [
+    { "source": "/prototype", "destination": "/#build", "permanent": false },
+    { "source": "/neha", "destination": "/#neha", "permanent": false },
+    { "source": "/spec", "destination": "/#spec", "permanent": false }
   ]
 }
