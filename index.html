@@ -30,16 +30,42 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 p{margin:0}
 
 /* ---------- Page chrome ---------- */
-.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
-.top-in{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:24px;min-height:56px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600}
-.brand-mark{width:28px;height:28px;border-radius:var(--r1);background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--t14)}
+.shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px 12px;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;padding:4px 8px 12px}
+.brand-mark{width:32px;height:32px;border-radius:var(--r2);background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--t14);flex:none}
 .brand small{display:block;font-weight:400;color:var(--muted);font-size:var(--t12)}
-.pages{display:flex;gap:4px;margin-left:auto}
-.pages a{padding:8px 12px;border-radius:var(--r1);color:var(--muted);text-decoration:none;font-weight:500}
-.pages a[aria-current="page"]{background:var(--pri-s);color:var(--pri)}
-.pages a:hover{color:var(--ink)}
-.wrap{max-width:1320px;margin:0 auto;padding:20px}
+.side-add{margin:4px 0 8px;width:100%}
+.side-add svg{width:16px;height:16px}
+.side-add kbd{margin-left:auto}
+.nav-group{display:grid;gap:1px;padding-top:14px}
+.nav-label{font-size:var(--t12);color:var(--muted);font-weight:500;padding:0 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border-radius:var(--r1);border:0;background:transparent;color:var(--ink);text-decoration:none;font-weight:500;font-size:var(--t14);text-align:left;transition:background .12s,color .12s}
+.nav-item:hover{background:var(--bg)}
+.nav-item svg{width:18px;height:18px;flex:none;color:var(--muted);transition:color .12s}
+.nav-item[aria-current]{background:var(--pri-s);color:var(--pri)}
+.nav-item[aria-current] svg{color:var(--pri)}
+.nav-item .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item .sub{display:block;font-size:var(--t12);font-weight:400;color:var(--muted);line-height:1.2}
+.nav-item.two{min-height:48px}
+.count{font-size:var(--t12);color:var(--muted);font-variant-numeric:tabular-nums;font-weight:500;min-width:20px;text-align:right}
+.count.bad,.count.warn{min-width:0;padding:1px 8px;border-radius:999px;text-align:center}
+.count.bad{background:var(--bad-s);color:var(--bad)}
+.count.warn{background:var(--warn-s);color:var(--warn)}
+.sd{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}
+.sd.busy{background:var(--ok)}
+.nav-subs{display:grid;gap:1px;margin:2px 0 4px}
+.nav-subs a{display:block;padding:5px 10px 5px 38px;border-radius:var(--r1);color:var(--muted);text-decoration:none;font-size:var(--t13)}
+.nav-subs a:hover{background:var(--bg);color:var(--ink)}
+.nav-subs a[aria-current]{color:var(--pri);font-weight:500}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line);display:grid;gap:10px}
+.me{display:flex;align-items:center;gap:10px;font-size:var(--t13)}
+.me b{display:block;font-weight:600}
+.me span{color:var(--muted);font-size:var(--t12)}
+.content{min-width:0}
+.mbar{display:none}
+.side-scrim{display:none}
+.wrap{max-width:1360px;margin:0 auto;padding:24px}
 .view{display:none}.view.on{display:block}
 
 /* ---------- Buttons, chips, inputs ---------- */
@@ -147,6 +173,7 @@ td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tr.hl td{background:#FFFAF5}
 .tok{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#queuePanel td,#queuePanel th{white-space:nowrap}
 .app-body{grid-template-columns:minmax(0,1fr)}
 .pname{font-weight:500}
 .psub{font-size:var(--t12);color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
@@ -264,10 +291,7 @@ tr.hl td{background:#FFFAF5}
 .live.called{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
 
 /* ---------- Spec ---------- */
-.spec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
-.toc{position:sticky;top:76px;display:grid;gap:2px}
-.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:var(--r1);font-size:var(--t13)}
-.toc a:hover{background:var(--surface);color:var(--ink)}
+.spec{display:block}
 .doc-spec{max-width:860px;display:grid;gap:40px}
 .doc-spec section{display:grid;gap:12px;scroll-margin-top:76px}
 .doc-spec h1{font-size:var(--t26);letter-spacing:-.02em}
@@ -289,7 +313,18 @@ tr.hl td{background:#FFFAF5}
 .ac li::marker{content:"☐  "}
 
 /* ---------- Responsive ---------- */
-@media (max-width:1100px){
+@media (max-width:960px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(288px,86vw);height:auto;transform:translateX(-100%);transition:transform .3s cubic-bezier(.22,1,.36,1);box-shadow:12px 0 32px rgba(20,23,28,.12)}
+  .side.open{transform:none}
+  .side-scrim.on{display:block;position:fixed;inset:0;background:var(--overlay);z-index:35}
+  .mbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;min-height:56px}
+  .mbar .brand{padding:0}
+  .mbar .grow{flex:1}
+  .menu-btn{width:44px;height:44px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--surface);display:grid;place-items:center}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+@media (max-width:1280px){
   .main{grid-template-columns:minmax(0,1fr)}
   .rail{grid-template-columns:1fr 1fr}
   .tasks{grid-template-columns:1fr 1fr}
@@ -298,13 +333,9 @@ tr.hl td{background:#FFFAF5}
   .stats{grid-template-columns:1fr 1fr}
   .neha{grid-template-columns:1fr}
   .phone{max-width:400px;margin:0 auto;width:100%}
-  .spec{grid-template-columns:1fr}
-  .toc{position:static;display:flex;flex-wrap:wrap}
 }
 @media (max-width:640px){
   .wrap{padding:16px}
-  .top-in{padding:8px 16px;gap:8px}
-  .pages{margin-left:0;width:100%;overflow-x:auto}
   .tasks{grid-template-columns:1fr}
   .rail{grid-template-columns:1fr}
   .app-body{padding:12px}
@@ -319,15 +350,13 @@ tr.hl td{background:#FFFAF5}
 </head>
 <body>
 
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div>Sahaj Clinic register<small>Meena's front desk · prototype</small></div></div>
-    <nav class="pages" aria-label="Pages">
-      <a href="#build" data-page="build">Prototype</a>
-      <a href="#neha" data-page="neha">Neha's phone</a>
-      <a href="#spec" data-page="spec">Handoff spec</a>
-    </nav>
-  </div>
+<div class="shell">
+<aside class="side" id="side" aria-label="Dashboard navigation"></aside>
+<div class="side-scrim" id="sideScrim"></div>
+<div class="content">
+<header class="mbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div>Sahaj Clinic<small id="mbarTitle">Today's register</small></div></div>
 </header>
 
 <main>
@@ -370,20 +399,6 @@ tr.hl td{background:#FFFAF5}
   <!-- ================= SPEC ================= -->
   <div class="view wrap" id="v-spec">
     <div class="spec">
-      <nav class="toc" aria-label="Spec sections">
-        <a href="#s-problem">Problem and outcome</a>
-        <a href="#s-flows">Flows</a>
-        <a href="#s-screens">Screens and states</a>
-        <a href="#s-tokens">Design tokens</a>
-        <a href="#s-components">Components</a>
-        <a href="#s-data">Data model</a>
-        <a href="#s-rules">Business rules</a>
-        <a href="#s-copy">Messages</a>
-        <a href="#s-ac">Acceptance criteria</a>
-        <a href="#s-a11y">Accessibility</a>
-        <a href="#s-assume">Assumptions</a>
-        <a href="#s-next">Next steps</a>
-      </nav>
       <article class="doc-spec">
         <section id="s-problem">
           <h1>Meena's digital register: developer handoff</h1>
@@ -442,6 +457,7 @@ Font: Inter 400/500/600/700 · sizes 12/13/14/16/20/26 · radius 8/10/12/16 · t
           <table>
             <thead><tr><th>Component</th><th>Variants</th><th>Notes</th></tr></thead>
             <tbody>
+              <tr><td>Sidebar</td><td>Desktop (fixed, 256px), mobile (slide-out from the menu button)</td><td>Groups: register, queue by status, doctors, patient side, project. Live counts; late and fee pending badges; current item highlighted</td></tr>
               <tr><td>Button</td><td>Primary, secondary, ghost, warning; 44px and 36px</td><td>Disabled state explains why in nearby help text</td></tr>
               <tr><td>Stat card</td><td>Static, clickable (filters the queue)</td><td>Payment pending turns red when above 0</td></tr>
               <tr><td>Status chip</td><td>Waiting, With doctor, Booked hh:mm, Late, Done · paid, Done · fee pending, Unwell, WhatsApp / Phone / Walk-in</td><td>Pill, 12px, label always visible</td></tr>
@@ -568,6 +584,8 @@ Message { visitId, channel: "whatsapp", text, sentAt }</pre>
     </div>
   </div>
 </main>
+</div>
+</div>
 
 <!-- overlays -->
 <div class="scrim" id="scrim"></div>
@@ -824,7 +842,7 @@ function renderApp(){
         ${pend.length ? `<div class="alert-row bad" role="status"><span class="ico">${ICONS.fee}</span><p><b>${pend.length} fee${pend.length>1?'s':''} pending</b> (${rupee(pend.reduce((s,v)=>s+v.fee.amount,0))}): ${pend.map(v=>esc(v.name)).join(', ')}.</p><button class="btn sm" data-act="pending">Show</button></div>`:''}
       </div>`:''}
       <div class="main">
-        <section class="panel" aria-label="Queue">
+        <section class="panel" aria-label="Queue" id="queuePanel">
           <div class="panel-head">
             <h3>Queue</h3>
             <div class="tabs" role="tablist" aria-label="Filter by status">
@@ -1155,8 +1173,101 @@ function renderSwatches(){
   $('#swatches').innerHTML = sw.map(([n,h,u]) => `<div class="sw"><i style="background:${h}"></i><div><b>--${n}</b><span>${h} · ${u}</span></div></div>`).join('');
 }
 
+/* ---------- sidebar ---------- */
+const SI = {
+  register:'<path d="M3 3h5v5H3zM10 3h5v5h-5zM3 10h5v5H3zM10 10h5v5h-5z"/>',
+  plus:'<path d="M9 4v10M4 9h10"/>',
+  waiting:'<circle cx="9" cy="9" r="6"/><path d="M9 5.8V9l2.2 1.4"/>',
+  with:'<path d="M6 3v4a3 3 0 0 0 6 0V3M9 10v2.5a2.5 2.5 0 0 0 5 0V11"/><circle cx="14" cy="10" r="1.3"/>',
+  booked:'<rect x="3" y="4" width="12" height="11" rx="2"/><path d="M3 8h12M6.5 2.5v3M11.5 2.5v3"/>',
+  done:'<path d="M4 9.5l3 3 7-7"/>',
+  fee:'<path d="M5.5 4h7M5.5 7h7M7 4c2.6 0 3.6 1.2 3.6 3S9.4 10 7 10H5.5l5 4.5"/>',
+  doctor:'<circle cx="9" cy="6" r="3"/><path d="M3.5 15c.8-2.6 3-4 5.5-4s4.7 1.4 5.5 4"/>',
+  phone:'<rect x="5" y="2.5" width="8" height="13" rx="2"/><path d="M8 13h2"/>',
+  walk:'<path d="M4 5h1M4 9h1M4 13h1M8 5h6M8 9h6M8 13h6"/>',
+  spec:'<path d="M5 2.5h5.5L14 6v9.5H5z"/><path d="M10 2.5V6h4M7.5 9.5h4M7.5 12h4"/>',
+  reset:'<path d="M4 9a5 5 0 1 0 1.5-3.6M4 3.5V6h2.5"/>'
+};
+const ico = k => `<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[k]}</svg>`;
+const SPEC_SECTIONS = [['s-problem','Problem and outcome'],['s-flows','Flows'],['s-screens','Screens and states'],['s-tokens','Design tokens'],['s-components','Components'],['s-data','Data model'],['s-rules','Business rules'],['s-copy','Messages'],['s-ac','Acceptance criteria'],['s-a11y','Accessibility'],['s-assume','Assumptions'],['s-next','Next steps']];
+function renderSide(){
+  const side = $('#side'); if (!side) return;
+  const keep = document.activeElement && side.contains(document.activeElement) ? document.activeElement.dataset.nav : null;
+  const r = route(), c = counts(), late = lateList().length, onReg = r==='build';
+  const cur = cond => cond ? 'aria-current="page"' : '';
+  const isQ = (tab, doc='all') => onReg && UI.tab===tab && UI.docFilter===doc && !UI.pendingOnly;
+  const done = TASKS.filter(t => S.tasks[t.id]).length;
+  const item = (nav, icon, label, extra='', current=false, sub='') => `<button type="button" class="nav-item ${sub?'two':''}" data-nav="${nav}" ${cur(current)}>${ico(icon)}<span class="grow">${label}${sub?`<span class="sub">${sub}</span>`:''}</span>${extra}</button>`;
+  const doc = d => { const w = withDoc(d), q = queue(d).length;
+    return `<button type="button" class="nav-item two" data-nav="doc:${d}" ${cur(onReg && UI.docFilter===d && UI.tab==='all' && !UI.pendingOnly)}>${ico('doctor')}<span class="grow">${DOCS[d].name}<span class="sub">${w?'In consultation':'Room free'} · ${q} waiting</span></span><span class="sd ${w?'busy':''}" aria-hidden="true"></span></button>`; };
+  side.innerHTML = `
+    <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div>Sahaj Clinic<small>Front desk dashboard</small></div></div>
+    <button class="btn pri side-add" type="button" data-nav="add">${ico('plus')}Add patient <kbd aria-hidden="true">N</kbd></button>
+    <nav aria-label="Dashboard">
+      <div class="nav-group">
+        ${item('register','register',"Today's register", `<span class="count">${c.left}</span>`, isQ('all'))}
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="ng-q"><div class="nav-label" id="ng-q">Queue</div>
+        ${item('q:waiting','waiting','Waiting', `<span class="count">${c.waiting}</span>`, isQ('waiting'))}
+        ${item('q:with','with','With doctor', `<span class="count">${c.with}</span>`, isQ('with'))}
+        ${item('q:booked','booked','Booked', late?`<span class="count warn">${late} late</span>`:`<span class="count">${c.booked}</span>`, isQ('booked'))}
+        ${item('q:done','done','Seen today', `<span class="count">${c.done}</span>`, isQ('done'))}
+        ${item('fees','fee','Fees pending', c.pendN?`<span class="count bad">${c.pendN}</span>`:`<span class="count">0</span>`, onReg && UI.tab==='done' && UI.pendingOnly)}
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="ng-d"><div class="nav-label" id="ng-d">Doctors</div>
+        ${doc('mehta')}${doc('rao')}
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="ng-p"><div class="nav-label" id="ng-p">Patient side</div>
+        ${item('neha','phone',"Neha's phone", '', r==='neha', 'Live queue + WhatsApp')}
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="ng-h"><div class="nav-label" id="ng-h">Project</div>
+        ${item('walk','walk','Walkthrough', `<span class="count">${done}/4</span>`)}
+        ${item('spec','spec','Handoff spec', '', r==='spec')}
+        ${r==='spec' ? `<div class="nav-subs">${SPEC_SECTIONS.map(([id,l]) => `<a href="#${id}" ${location.hash==='#'+id?'aria-current="location"':''}>${l}</a>`).join('')}</div>` : ''}
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="me"><div class="avatar" aria-hidden="true">M</div><div><b>Meena</b><span>Front desk · ${fmtTime(S.clock)}</span></div></div>
+      ${item('reset','reset','Reset prototype')}
+    </div>`;
+  if (keep){ const el = side.querySelector(`[data-nav="${keep}"]`); el && el.focus(); }
+}
+function setSide(open){
+  $('#side').classList.toggle('open', open);
+  $('#sideScrim').classList.toggle('on', open);
+  $('#menuBtn').setAttribute('aria-expanded', open);
+  if (open) setTimeout(() => { const f = $('#side [aria-current]') || $('#side .nav-item'); f && f.focus(); }, 50);
+}
+const isMobile = () => matchMedia('(max-width:960px)').matches;
+function goReg(tab, doc='all', pend=false, target='#queuePanel'){
+  UI.tab = tab; UI.docFilter = doc; UI.pendingOnly = pend;
+  if (route()!=='build') location.hash = '#build';
+  commit();
+  requestAnimationFrame(() => { const el = $(target); el && el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth', block:'start'}); });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#menuBtn')) return setSide(true);
+  if (e.target.closest('#sideScrim')) return setSide(false);
+  const a = e.target.closest('#side .nav-subs a');
+  if (a && isMobile()) setSide(false);
+  const n = e.target.closest('[data-nav]'); if (!n) return;
+  e.stopPropagation();
+  const k = n.dataset.nav;
+  if (isMobile()) setSide(false);
+  if (k==='add'){ if (route()!=='build') location.hash='#build'; return openAdd(); }
+  if (k==='register') return goReg('all','all',false,'#app');
+  if (k.startsWith('q:')) return goReg(k.slice(2));
+  if (k==='fees') return goReg('done','all',true);
+  if (k.startsWith('doc:')) return goReg('all', k.slice(4));
+  if (k==='neha'){ location.hash = '#neha'; return; }
+  if (k==='spec'){ location.hash = '#spec'; return; }
+  if (k==='walk') return goReg(UI.tab, UI.docFilter, UI.pendingOnly, '#v-build');
+  if (k==='reset') return $('#resetBtn').click();
+}, true);
+document.addEventListener('keydown', e => { if (e.key==='Escape' && $('#side').classList.contains('open')) setSide(false); });
+
 /* ---------- glue ---------- */
-function commit(){ save(); renderApp(); UI.flash.clear(); renderTasks(); renderNeha(); updateHints(); }
+function commit(){ save(); renderApp(); UI.flash.clear(); renderTasks(); renderNeha(); renderSide(); updateHints(); }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act],[data-task],[data-close],[data-src],[data-docpick],[data-opt],[data-pay],[data-fu],#addSubmit,#lateConfirm,#markPaid,#payLater,#resetBtn,#scrim');
@@ -1217,7 +1328,8 @@ function route(){ const h = location.hash.replace('#',''); return ['build','neha
 function showRoute(){
   const r = route();
   $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+r));
-  $$('.pages a').forEach(a => a.dataset.page===r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  renderSide();
+  $('#mbarTitle').textContent = {build:"Today's register", neha:"Neha's phone", spec:'Handoff spec'}[r];
   if (r==='neha') renderNeha();
   if (!location.hash.startsWith('#s-')) window.scrollTo(0,0);
 }
