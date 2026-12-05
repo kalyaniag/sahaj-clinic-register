@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahaj Clinic Register</title>
+<meta name="description" content="Meena's digital register for Sahaj Clinic: working prototype, patient view and developer handoff spec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F7F9;--surface:#FFFFFF;--line:#E3E6EB;--line2:#D5D9DF;
+  --ink:#14171C;--muted:#5B6470;
+  --pri:#1F5FD1;--pri-h:#174AA6;--pri-s:#EEF2FA;
+  --ok:#1E6B40;--ok-s:#E6F4EC;--warn:#9A3412;--warn-s:#FFF1E6;--bad:#B42318;--bad-s:#FDECEC;
+  --r1:8px;--r2:10px;--r3:12px;--r4:16px;
+  --t12:12px;--t13:13px;--t14:14px;--t16:16px;--t20:20px;--t26:26px;
+  --shadow:0 1px 2px rgba(20,23,28,.06);
+  --overlay:rgba(20,23,28,.38);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 var(--t14)/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+
+/* ---------- Page chrome ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:24px;min-height:56px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand-mark{width:28px;height:28px;border-radius:var(--r1);background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:var(--t14)}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:var(--t12)}
+.pages{display:flex;gap:4px;margin-left:auto}
+.pages a{padding:8px 12px;border-radius:var(--r1);color:var(--muted);text-decoration:none;font-weight:500}
+.pages a[aria-current="page"]{background:var(--pri-s);color:var(--pri)}
+.pages a:hover{color:var(--ink)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px}
+.view{display:none}.view.on{display:block}
+
+/* ---------- Buttons, chips, inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--surface);font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-h)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:var(--t13)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--pri)}
+.btn.ghost:hover{background:var(--pri-s)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:var(--t12);font-weight:500;background:var(--bg);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.chip.pri{background:var(--pri-s);color:var(--pri);border-color:transparent}
+.chip.ok{background:var(--ok-s);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-s);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-s);color:var(--bad);border-color:transparent}
+.field{display:grid;gap:6px}
+.field>label,.lbl{font-size:var(--t13);font-weight:500}
+.input{min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--surface);width:100%}
+.input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px var(--pri-s)}
+.help{font-size:var(--t12);color:var(--muted)}
+.seg{display:flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r2);gap:3px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:var(--r1);background:transparent;font-weight:500;color:var(--muted);padding:0 10px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);outline:1px solid var(--line2)}
+
+/* pulse for walkthrough hint */
+.pulse{position:relative;box-shadow:0 0 0 0 rgba(31,95,209,.55);animation:pulse 1.6s ease-out infinite;outline:2px solid var(--pri)!important;outline-offset:2px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,95,209,.5)}80%,100%{box-shadow:0 0 0 10px rgba(31,95,209,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}*{transition:none!important}}
+
+/* ---------- Walkthrough ---------- */
+.walk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+.walk-head h1{font-size:var(--t20)}
+.walk-head p{color:var(--muted);margin-top:2px}
+.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.task{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:12px 14px;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.task[aria-current="step"]{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.task .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:var(--t12);font-weight:600;color:var(--muted)}
+.task[aria-current="step"] .n{border-color:var(--pri);color:var(--pri)}
+.task.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.task b{display:block;font-weight:600;font-size:var(--t14)}
+.task span{display:block;color:var(--muted);font-size:var(--t13);margin-top:2px}
+.task.done b{color:var(--muted)}
+
+/* ---------- App frame ---------- */
+.app{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden}
+.app-bar{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.app-bar h2{font-size:var(--t20)}
+.app-bar .meta{color:var(--muted);font-size:var(--t13)}
+.app-bar .grow{flex:1}
+.who{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:var(--t13)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;font-weight:600;font-size:var(--t13)}
+.app-body{padding:20px;background:var(--bg);display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;text-align:left;display:grid;gap:2px}
+button.stat:hover{border-color:var(--line2);background:#FBFCFD}
+.stat .k{font-size:var(--t13);color:var(--muted);font-weight:500}
+.stat .v{font-size:var(--t26);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.stat .s{font-size:var(--t12);color:var(--muted)}
+.stat.alert .v{color:var(--bad)}
+.alerts{display:grid;gap:8px}
+.alert-row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:var(--r3);border:1px solid transparent}
+.alert-row.warn{background:var(--warn-s);border-color:#F6D3B8;color:var(--warn)}
+.alert-row.bad{background:var(--bad-s);border-color:#F5C6C2;color:var(--bad)}
+.alert-row p{flex:1;color:var(--ink)}
+.alert-row p b{font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3)}
+.panel-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-head h3{font-size:var(--t16)}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 10px;border-radius:var(--r1);color:var(--muted);font-weight:500;min-height:36px}
+.tabs button[aria-selected="true"]{background:var(--pri-s);color:var(--pri)}
+.tabs .c{font-size:var(--t12);margin-left:4px;opacity:.8}
+.filters{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.filters .seg{width:auto}
+.filters .seg button{min-height:32px;font-size:var(--t13);flex:none}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:var(--t13);cursor:pointer;min-height:32px}
+.check input{width:18px;height:18px;accent-color:var(--pri)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:var(--t12);font-weight:500;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line);background:#FBFCFD}
+td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:#FFFAF5}
+.tok{font-weight:700;font-variant-numeric:tabular-nums}
+.pname{font-weight:500}
+.psub{font-size:var(--t12);color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.num{font-variant-numeric:tabular-nums}
+.empty{padding:32px 16px;text-align:center;color:var(--muted)}
+.rail{display:grid;gap:12px}
+.doc{padding:14px 16px;display:grid;gap:12px}
+.doc-h{display:flex;align-items:center;gap:8px}
+.doc-h h3{font-size:var(--t16);flex:1}
+.doc-h small{color:var(--muted);font-weight:400;font-size:var(--t13)}
+.slot{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;display:grid;gap:8px}
+.slot .lbl{font-size:var(--t12);color:var(--muted);font-weight:500}
+.slot .row{display:flex;align-items:center;gap:10px}
+.slot .row .nm{flex:1;min-width:0}
+.slot .row .nm b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .row .nm span{font-size:var(--t12);color:var(--muted)}
+.slot.with{background:var(--ok-s);border-color:transparent}
+.then{font-size:var(--t13);color:var(--muted)}
+
+/* ---------- Drawer & dialogs ---------- */
+.scrim{position:fixed;inset:0;background:var(--overlay);z-index:50;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:60;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;border-left:1px solid var(--line)}
+.drawer.on{transform:none}
+.d-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.d-head h2{font-size:var(--t20);flex:1}
+.x{width:40px;height:40px;border-radius:var(--r1);border:0;background:transparent;font-size:22px;color:var(--muted)}
+.x:hover{background:var(--bg)}
+.d-body{flex:1;overflow:auto;padding:20px;display:grid;gap:18px;align-content:start}
+.d-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}
+.ret{display:flex;gap:8px;align-items:center;font-size:var(--t13);color:var(--ok);background:var(--ok-s);padding:8px 10px;border-radius:var(--r1)}
+.docpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-radius:var(--r2)}
+.docpick button{text-align:left;border:1px solid var(--line2);background:var(--surface);border-radius:var(--r2);padding:10px 12px;display:grid;gap:2px;min-height:64px}
+.docpick button b{font-weight:600}
+.docpick button span{font-size:var(--t12);color:var(--muted)}
+.docpick button[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-s);box-shadow:0 0 0 1px var(--pri)}
+.switch{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r2);cursor:pointer}
+.switch .txt{flex:1}
+.switch .txt b{display:block;font-weight:500}
+.switch .txt span{font-size:var(--t12);color:var(--muted)}
+.switch input{appearance:none;width:40px;height:24px;border-radius:999px;background:var(--line2);position:relative;cursor:pointer;flex:none;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--bad)}
+.switch input:checked::after{left:19px}
+.preview{border-radius:var(--r3);background:var(--pri-s);padding:14px 16px;display:flex;align-items:center;gap:14px}
+.preview .big{font-size:var(--t26);font-weight:700;color:var(--pri);font-variant-numeric:tabular-nums}
+.preview p{font-size:var(--t13);color:var(--ink)}
+.preview p span{color:var(--muted)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);opacity:0;pointer-events:none;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);border-radius:var(--r4);z-index:60;transition:opacity .15s,transform .15s;display:flex;flex-direction:column}
+.modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:20px 1fr;gap:10px;text-align:left;border:1px solid var(--line2);border-radius:var(--r2);padding:12px;background:var(--surface)}
+.opt[aria-checked="true"]{border-color:var(--pri);background:var(--pri-s);box-shadow:0 0 0 1px var(--pri)}
+.opt .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);margin-top:2px}
+.opt[aria-checked="true"] .radio{border:5px solid var(--pri)}
+.opt b{font-weight:600}
+.opt .eff{font-size:var(--t13);color:var(--muted);margin-top:2px}
+.opt .eff em{font-style:normal;color:var(--warn);font-weight:500}
+.bill{border:1px solid var(--line);border-radius:var(--r2)}
+.bill .li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bill .li:last-child{border-bottom:0}
+.bill .li span{flex:1}
+.bill .tot{font-weight:700;font-size:var(--t16)}
+.qr{display:flex;gap:14px;align-items:center;padding:12px;border:1px dashed var(--line2);border-radius:var(--r2)}
+.qr svg{flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:0 14px;min-height:36px;font-size:var(--t13);font-weight:500}
+.chips button[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-s);color:var(--pri)}
+
+/* toasts */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:grid;gap:8px;width:min(380px,calc(100% - 32px))}
+.toast{background:var(--ink);color:#fff;border-radius:var(--r3);padding:12px 14px;font-size:var(--t13);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;animation:tin .2s ease}
+.toast .wa{width:22px;height:22px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.toast .wa.sys{background:var(--pri)}
+.toast b{font-weight:600}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+
+/* ---------- Neha view ---------- */
+.neha{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+.neha-copy h1{font-size:var(--t26);letter-spacing:-.02em;max-width:22ch}
+.neha-copy p{color:var(--muted);margin-top:10px;max-width:60ch}
+.neha-copy ul{margin:16px 0 0;padding-left:18px;color:var(--muted);display:grid;gap:6px;max-width:60ch}
+.neha-copy .btn{margin-top:20px}
+.phone{background:var(--surface);border:1px solid var(--line2);border-radius:28px;padding:10px;box-shadow:0 10px 30px rgba(20,23,28,.08)}
+.phone-in{border-radius:20px;overflow:hidden;background:var(--bg);min-height:640px;display:flex;flex-direction:column}
+.ph-bar{background:var(--surface);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.ph-bar b{display:block}
+.ph-bar span{font-size:var(--t12);color:var(--muted)}
+.live{margin:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);padding:18px;display:grid;gap:14px}
+.live .tokbig{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--pri)}
+.live .state{font-size:var(--t16);font-weight:600}
+.live .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.live .cell{background:var(--bg);border-radius:var(--r2);padding:10px 12px}
+.live .cell span{display:block;font-size:var(--t12);color:var(--muted)}
+.live .cell b{font-size:var(--t20);font-weight:700}
+.line-vis{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.line-vis i{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--muted);font-weight:600}
+.line-vis i.cur{background:var(--ok);color:#fff}
+.line-vis i.me{background:var(--pri);color:#fff}
+.thread{padding:0 14px 14px;display:grid;gap:8px}
+.thread .day{text-align:center;font-size:var(--t12);color:var(--muted);margin:4px 0}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:8px 10px;font-size:var(--t13);max-width:88%}
+.bubble time{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+.live.called{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+
+/* ---------- Spec ---------- */
+.spec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+.toc{position:sticky;top:76px;display:grid;gap:2px}
+.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:var(--r1);font-size:var(--t13)}
+.toc a:hover{background:var(--surface);color:var(--ink)}
+.doc-spec{max-width:860px;display:grid;gap:40px}
+.doc-spec section{display:grid;gap:12px;scroll-margin-top:76px}
+.doc-spec h1{font-size:var(--t26);letter-spacing:-.02em}
+.doc-spec h2{font-size:var(--t20)}
+.doc-spec h3{font-size:var(--t16);margin-top:4px}
+.doc-spec p,.doc-spec li{max-width:72ch}
+.doc-spec ul,.doc-spec ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.doc-spec .lead{color:var(--muted);font-size:var(--t16)}
+.doc-spec table{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;border-collapse:separate;border-spacing:0}
+.doc-spec td,.doc-spec th{padding:9px 12px;font-size:var(--t13)}
+.doc-spec code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.doc-spec pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.55;margin:0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;font-size:var(--t12)}
+.sw i{display:block;height:44px;border-bottom:1px solid var(--line)}
+.sw div{padding:8px 10px}
+.sw b{display:block;font-weight:600}
+.sw span{color:var(--muted)}
+.ac li::marker{content:"☐  "}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){
+  .main{grid-template-columns:1fr}
+  .rail{grid-template-columns:1fr 1fr}
+  .tasks{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .stats{grid-template-columns:1fr 1fr}
+  .neha{grid-template-columns:1fr}
+  .phone{max-width:400px;margin:0 auto;width:100%}
+  .spec{grid-template-columns:1fr}
+  .toc{position:static;display:flex;flex-wrap:wrap}
+}
+@media (max-width:640px){
+  .wrap{padding:16px}
+  .top-in{padding:8px 16px;gap:8px}
+  .pages{margin-left:0;width:100%;overflow-x:auto}
+  .tasks{grid-template-columns:1fr}
+  .rail{grid-template-columns:1fr}
+  .app-body{padding:12px}
+  .app-bar{padding:12px}
+  .app-bar .btn.pri{width:100%}
+  .stat .v{font-size:var(--t20)}
+  .alert-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">S</div><div>Sahaj Clinic register<small>Meena's front desk · prototype</small></div></div>
+    <nav class="pages" aria-label="Pages">
+      <a href="#build" data-page="build">Prototype</a>
+      <a href="#neha" data-page="neha">Neha's phone</a>
+      <a href="#spec" data-page="spec">Handoff spec</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= PROTOTYPE ================= -->
+  <div class="view wrap" id="v-build">
+    <div class="walk-head">
+      <div>
+        <h1>Try the four moments Meena handles every morning</h1>
+        <p>Pick a task. The next thing to click glows blue. Everything is live sample data.</p>
+      </div>
+      <button class="btn sm" id="resetBtn" type="button">Reset prototype</button>
+    </div>
+    <div class="tasks" id="tasks" role="list"></div>
+    <section class="app" aria-label="Today's register" id="app"></section>
+  </div>
+
+  <!-- ================= NEHA ================= -->
+  <div class="view wrap" id="v-neha">
+    <div class="neha">
+      <div class="neha-copy">
+        <h1>What Neha sees while her mother waits</h1>
+        <p>Every action Meena takes on the register sends a WhatsApp message to the patient, with a link to this live queue page. Neha no longer has to walk up to the desk to ask how long it will be.</p>
+        <ul>
+          <li>Token, place in line and estimated wait update as the queue moves.</li>
+          <li>When the patient is called, the card turns green and names the room.</li>
+          <li>Receipt and follow-up date arrive after the visit.</li>
+        </ul>
+        <p>This page reads the same data as the prototype. Place Sunita Sharma (task 3), then send patients in for Dr. Mehta and watch this phone change.</p>
+        <a class="btn" href="#build">Back to the register</a>
+      </div>
+      <div class="phone" aria-label="Neha's phone">
+        <div class="phone-in" id="nehaPhone"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SPEC ================= -->
+  <div class="view wrap" id="v-spec">
+    <div class="spec">
+      <nav class="toc" aria-label="Spec sections">
+        <a href="#s-problem">Problem and outcome</a>
+        <a href="#s-flows">Flows</a>
+        <a href="#s-screens">Screens and states</a>
+        <a href="#s-tokens">Design tokens</a>
+        <a href="#s-components">Components</a>
+        <a href="#s-data">Data model</a>
+        <a href="#s-rules">Business rules</a>
+        <a href="#s-copy">Messages</a>
+        <a href="#s-ac">Acceptance criteria</a>
+        <a href="#s-a11y">Accessibility</a>
+        <a href="#s-assume">Assumptions</a>
+        <a href="#s-next">Next steps</a>
+      </nav>
+      <article class="doc-spec">
+        <section id="s-problem">
+          <h1>Meena's digital register: developer handoff</h1>
+          <p class="lead">Sahaj Clinic, two doctors, one front desk. This spec covers the desk screen that replaces the paper register, plus the patient's live queue page.</p>
+          <h3>Problem</h3>
+          <p>Meena keeps the day's list on paper while answering the phone and WhatsApp, collecting fees and deciding who goes in next. Phone and desk arrive at the same time, so the register is where things slip. Patients like Neha don't know their place or wait, so they keep coming to the desk to ask, which adds to the load.</p>
+          <h3>Outcome</h3>
+          <ul>
+            <li>Meena can add a patient in about three taps while still on the call.</li>
+            <li>The queue is visible per doctor with an estimated wait, and Meena always decides the final order.</li>
+            <li>Patients get their token, wait, room call and receipt on WhatsApp, so fewer people come to ask.</li>
+            <li>No visit ends without a fee being paid or clearly marked as pending.</li>
+          </ul>
+        </section>
+
+        <section id="s-flows">
+          <h2>Flows</h2>
+          <table>
+            <thead><tr><th>Flow</th><th>Trigger</th><th>Steps</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Add patient</td><td>Add patient button, or press <span class="mono">N</span></td><td>Pick how they reached us → type phone (returning name fills in) → pick doctor → optional slot / unwell → Add</td><td>Token issued, queue and stats update, WhatsApp with token and wait</td></tr>
+              <tr><td>Finish visit</td><td>Visit done on the doctor's card</td><td>Fee screen opens → choose Cash, UPI or Card → Mark paid, or Pay later</td><td>Doctor is free; visit is Done · paid or Done · fee pending</td></tr>
+              <tr><td>Send in next</td><td>Send in on the doctor's card (enabled only when free)</td><td>One tap</td><td>Patient is With doctor; WhatsApp room call</td></tr>
+              <tr><td>Late booked patient</td><td>Orange alert, or Mark arrived on a booked row past its slot</td><td>Choose one of three places (suggested one preselected, impact shown) → Confirm place</td><td>Patient placed; affected patients notified if ticked</td></tr>
+              <tr><td>Collect pending fee</td><td>Payment pending card, fee alert, or Collect fee on a row</td><td>Choose method → Mark paid</td><td>Paid count and total update</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="s-screens">
+          <h2>Screens and states</h2>
+          <table>
+            <thead><tr><th>Screen</th><th>States to build</th></tr></thead>
+            <tbody>
+              <tr><td>01 Today's register</td><td>Default; tab filters (All, Waiting, With doctor, Booked, Done); doctor filter; fee pending only; empty tab; late alert; fee alert; doctor busy / free</td></tr>
+              <tr><td>02 Add patient drawer</td><td>Empty; returning patient found; new patient; walk-in (here now) vs phone / WhatsApp (slot); unwell on; doctor not chosen (Add disabled); invalid phone</td></tr>
+              <tr><td>03 Late booked patient</td><td>Three options with suggested tag; impact per option ("Rakesh +8 min"); no one affected; notify on / off</td></tr>
+              <tr><td>04 Visit done / Collect fee</td><td>Cash, UPI (QR shown), Card; test added; follow-up chosen; receipt on / off; Pay later</td></tr>
+              <tr><td>05 Patient live queue (phone)</td><td>Booked, checked in not yet placed, waiting (place and wait), called to room, visit done with receipt</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="s-tokens">
+          <h2>Design tokens</h2>
+          <div class="swatches" id="swatches"></div>
+<pre>--bg #F6F7F9   --surface #FFFFFF   --line #E3E6EB   --line2 #D5D9DF
+--ink #14171C  --muted #5B6470     --pri #1F5FD1 (hover #174AA6, soft #EEF2FA)
+--ok #1E6B40 on #E6F4EC   --warn #9A3412 on #FFF1E6   --bad #B42318 on #FDECEC
+Font: Inter 400/500/600/700 · sizes 12/13/14/16/20/26 · radius 8/10/12/16 · targets 44px</pre>
+          <p>Status colour is never the only signal: every chip also has a text label.</p>
+        </section>
+
+        <section id="s-components">
+          <h2>Components</h2>
+          <table>
+            <thead><tr><th>Component</th><th>Variants</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Button</td><td>Primary, secondary, ghost, warning; 44px and 36px</td><td>Disabled state explains why in nearby help text</td></tr>
+              <tr><td>Stat card</td><td>Static, clickable (filters the queue)</td><td>Payment pending turns red when above 0</td></tr>
+              <tr><td>Status chip</td><td>Waiting, With doctor, Booked hh:mm, Late, Done · paid, Done · fee pending, Unwell, WhatsApp / Phone / Walk-in</td><td>Pill, 12px, label always visible</td></tr>
+              <tr><td>Queue table</td><td>Tabs with counts, doctor filter, row action</td><td>Late rows have a soft orange background</td></tr>
+              <tr><td>Doctor card</td><td>Busy / free, with doctor slot, up next slot, then list</td><td>Send in disabled while busy</td></tr>
+              <tr><td>Drawer</td><td>Right side, 460px</td><td>Esc closes; focus moves to phone field</td></tr>
+              <tr><td>Dialog</td><td>Late placement, fee</td><td>Focus trapped, Esc closes</td></tr>
+              <tr><td>Option card</td><td>Radio with suggested tag and impact line</td><td>Arrow keys move between options</td></tr>
+              <tr><td>Toast</td><td>WhatsApp sent, system</td><td>aria-live polite, 4.5 s</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="s-data">
+          <h2>Data model</h2>
+<pre>Patient {
+  id: string
+  name: string
+  phone: string               // 10 digits, used for returning lookup
+  lastVisit?: date
+}
+
+Visit {
+  id: string
+  patientId: string
+  token: string               // "A-07" (Dr. Mehta) / "B-05" (Dr. Rao), reset daily
+  doctorId: "mehta" | "rao"
+  source: "walkin" | "phone" | "whatsapp"
+  status: "booked" | "waiting" | "with" | "done"
+  slot?: time                 // booked visits only
+  arrivedAt?: time
+  lateArrived: boolean        // checked in after slot + 10 min, not yet placed
+  unwell: boolean
+  priority: 1 | 2 | 3         // 1 unwell, 2 send in next, 3 normal
+  order: number               // arrival order; fractional when Meena places someone
+  fee: { items: [{label, amount}], paid: boolean, method?: "cash"|"upi"|"card", paidAt?: time }
+  followUp?: date
+}
+
+Doctor { id, name, room, tokenPrefix }
+Message { visitId, channel: "whatsapp", text, sentAt }</pre>
+        </section>
+
+        <section id="s-rules">
+          <h2>Business rules</h2>
+          <ol>
+            <li>Queue per doctor: sort waiting visits by priority (unwell 1, send in next 2, normal 3), then by order.</li>
+            <li>Estimated wait = (position in queue + 1 if the doctor is busy) × 8 minutes.</li>
+            <li>Send in is enabled only when the doctor has no one with them.</li>
+            <li>Visit done always opens the fee screen. Pay later leaves the visit as Done · fee pending.</li>
+            <li>A booked patient arriving more than 10 minutes after their slot raises a late alert. Options: after the next patient (suggested), end of queue, send in next. Each shows who waits longer and by how much.</li>
+            <li>The system only suggests. Meena can override any order, and nothing moves without her tap.</li>
+            <li>Fees: consultation ₹300, test ₹150 (sample values, to be set by the clinic).</li>
+            <li>Patients left to see = waiting + with doctor + booked.</li>
+            <li>Returning patient: a 10-digit phone match fills name and suggests their last doctor.</li>
+          </ol>
+        </section>
+
+        <section id="s-copy">
+          <h2>WhatsApp messages</h2>
+          <table>
+            <thead><tr><th>When</th><th>Message</th></tr></thead>
+            <tbody>
+              <tr><td>Added (walk-in)</td><td>Sahaj Clinic: you're in the queue for Dr. Mehta. Token A-08, about 24 min. Live queue: [link]</td></tr>
+              <tr><td>Booked</td><td>Sahaj Clinic: booked with Dr. Rao at 10:45 am. Token B-06. We'll message you when it's nearly your turn.</td></tr>
+              <tr><td>Placed after late arrival</td><td>Sahaj Clinic: you're 2nd in line for Dr. Mehta, about 16 min. Live queue: [link]</td></tr>
+              <tr><td>Wait changed</td><td>Sahaj Clinic: your wait for Dr. Mehta is now about 24 min.</td></tr>
+              <tr><td>Called</td><td>Sahaj Clinic: token A-04, please go to Room 1 (Dr. Mehta) now.</td></tr>
+              <tr><td>Receipt</td><td>Sahaj Clinic receipt: ₹300 paid by UPI. Follow-up on 12 Dec.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="s-ac">
+          <h2>Acceptance criteria</h2>
+          <ul class="ac">
+            <li>Typing 98765 43210 in Add patient fills "Kamla Devi" and shows "Returning patient".</li>
+            <li>Add is disabled until phone (10 digits), name and doctor are set.</li>
+            <li>Turning on Looks unwell puts the patient first in that doctor's waiting queue.</li>
+            <li>Token preview matches the token issued, and the estimated wait follows rule 2.</li>
+            <li>Send in is disabled while the doctor is busy and enabled once Visit done is completed.</li>
+            <li>Visit done opens the fee screen; Pay later shows the visit as Done · fee pending and increases Payment pending by 1.</li>
+            <li>The late dialog preselects "After the next patient" and lists each affected patient with +8 min.</li>
+            <li>Confirm place removes the late alert and shows the patient in the chosen position.</li>
+            <li>Stat cards always match the table: Patients left = waiting + with doctor + booked.</li>
+            <li>Every patient-facing action produces exactly one WhatsApp message if the checkbox is on.</li>
+          </ul>
+        </section>
+
+        <section id="s-a11y">
+          <h2>Accessibility</h2>
+          <ul>
+            <li>All targets at least 44px (36px for compact table actions with 8px spacing).</li>
+            <li>Text contrast at least 4.5:1 on every token pair listed above.</li>
+            <li>Drawer and dialogs: focus moves in on open, returns to the trigger on close, Esc closes.</li>
+            <li>Status uses text plus colour. Toasts are announced politely.</li>
+            <li>Keyboard: <span class="mono">N</span> opens Add patient; Tab order follows the visual order.</li>
+            <li>Motion respects reduced-motion settings.</li>
+          </ul>
+        </section>
+
+        <section id="s-assume">
+          <h2>Assumptions</h2>
+          <ul>
+            <li>Meena is 26–32, has worked at the clinic 1–2 years, is comfortable with digital tools and uses a laptop at the desk.</li>
+            <li>Two doctors, one room each: Dr. Mehta (tokens A-xx, Room 1) and Dr. Rao (B-xx, Room 2). All names, times and fees are sample data.</li>
+            <li>About 8 minutes per consultation.</li>
+            <li>The clinic already uses WhatsApp; in the prototype messages are simulated.</li>
+            <li>A patient can leave and pay later, which is why Done · fee pending exists.</li>
+            <li>The system suggests the order; Meena always has the final say.</li>
+          </ul>
+        </section>
+
+        <section id="s-next">
+          <h2>Next steps</h2>
+          <ol>
+            <li>Test with Meena for one morning in parallel with the paper register.</li>
+            <li>Connect WhatsApp Business API for real messages and the live queue link.</li>
+            <li>Learn consultation time per doctor from real data instead of a flat 8 minutes.</li>
+            <li>End-of-day summary: patients seen, fees collected, pending fees to follow up.</li>
+          </ol>
+        </section>
+      </article>
+    </div>
+  </div>
+</main>
+
+<!-- overlays -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = 8, FEE_CONSULT = 300, FEE_TEST = 150;
+const DOCS = {
+  mehta: {id:'mehta', name:'Dr. Mehta', room:'Room 1', prefix:'A'},
+  rao:   {id:'rao',   name:'Dr. Rao',   room:'Room 2', prefix:'B'}
+};
+const DIRECTORY = {
+  '9876543210': {name:'Kamla Devi', last:'14 Nov', doctor:'mehta'},
+  '9811122233': {name:'Suresh Patel', last:'2 Oct', doctor:'rao'},
+  '9898989898': {name:'Sunita Sharma', last:'20 Nov', doctor:'mehta'}
+};
+const SOURCES = {walkin:'Walk-in', phone:'Phone', whatsapp:'WhatsApp'};
+const STORE = 'sahaj-register-v2';
+
+const fmtTime = m => { let h = Math.floor(m/60), mm = m%60, ap = h>=12?'pm':'am'; h = h%12||12; return `${h}:${String(mm).padStart(2,'0')} ${ap}`; };
+const fmtPhone = p => p && p.length===10 ? `${p.slice(0,5)} ${p.slice(5)}` : (p||'');
+const rupee = n => '₹' + n.toLocaleString('en-IN');
+
+function seed(){
+  let o = 0;
+  const v = (token, name, phone, doctor, source, status, extra={}) => ({
+    id: token, token, name, phone, doctor, source, status,
+    priority: 3, order: ++o, unwell:false, slot:null, lateArrived:false,
+    fee:{test:false, paid:false, method:null, amount:FEE_CONSULT}, followUp:null, ...extra
+  });
+  return {
+    clock: 605, // 10:05 am
+    visits: [
+      v('A-01','Arjun Mehra','9822001100','mehta','walkin','done',{fee:{test:false,paid:true,method:'upi',amount:300}}),
+      v('A-02','Lakshmi Rao','9822001101','mehta','phone','done',{fee:{test:true,paid:false,method:null,amount:450}}),
+      v('B-01','Geeta Pillai','9822001102','rao','whatsapp','done',{fee:{test:false,paid:true,method:'cash',amount:300}}),
+      v('A-03','Ramesh Iyer','9822001103','mehta','walkin','with',{startedAt:598}),
+      v('B-02','Mohan Das','9822001104','rao','walkin','with',{startedAt:600}),
+      v('A-04','Sunita Sharma','9898989898','mehta','whatsapp','booked',{slot:580, lateArrived:true}),
+      v('A-05','Priya Nair','9822001105','mehta','walkin','waiting'),
+      v('A-06','Rakesh Gupta','9822001106','mehta','whatsapp','waiting',{slot:600}),
+      v('B-03','Anita Joshi','9822001107','rao','phone','waiting'),
+      v('A-07','Fatima Khan','9822001108','mehta','walkin','waiting'),
+      v('B-04','Vikram Singh','9822001109','rao','walkin','waiting'),
+      v('B-05','Deepak Verma','9822001110','rao','phone','booked',{slot:645})
+    ],
+    messages: [
+      {to:'A-04', at:'Yesterday 7:12 pm', text:'Sahaj Clinic: booked with Dr. Mehta, Sat 5 Dec at 9:40 am. Token A-04. We\'ll message you when it\'s nearly your turn.'}
+    ],
+    tasks: {t1:false,t2:false,t3:false,t4:false},
+    flags: {raoPaid:false}
+  };
+}
+
+let S = load() || seed();
+const UI = {tab:'all', docFilter:'all', pendingOnly:false, active:null, drawer:null, modal:null};
+
+function load(){ try { const j = localStorage.getItem(STORE); return j ? JSON.parse(j) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- selectors ---------- */
+const byId = id => S.visits.find(v => v.id === id);
+const queue = d => S.visits.filter(v => v.doctor===d && v.status==='waiting').sort((a,b) => a.priority-b.priority || a.order-b.order);
+const withDoc = d => S.visits.find(v => v.doctor===d && v.status==='with');
+const busy = d => !!withDoc(d);
+const waitFor = (d, pos) => (pos + (busy(d)?1:0)) * MIN;
+const nextToken = d => { const p = DOCS[d].prefix; const n = Math.max(0, ...S.visits.filter(v=>v.doctor===d).map(v => +v.token.split('-')[1])); return `${p}-${String(n+1).padStart(2,'0')}`; };
+const maxOrder = () => Math.max(0, ...S.visits.map(v=>v.order));
+const lateList = () => S.visits.filter(v => v.status==='booked' && v.lateArrived);
+const pendingList = () => S.visits.filter(v => v.status==='done' && !v.fee.paid);
+function counts(){
+  const c = {waiting:0,with:0,booked:0,done:0};
+  S.visits.forEach(v => c[v.status]++);
+  const paid = S.visits.filter(v => v.status==='done' && v.fee.paid);
+  const pend = pendingList();
+  return {...c, left:c.waiting+c.with+c.booked, paidN:paid.length, paidSum:paid.reduce((s,v)=>s+v.fee.amount,0), pendN:pend.length, pendSum:pend.reduce((s,v)=>s+v.fee.amount,0)};
+}
+
+/* ---------- toasts & messages ---------- */
+function toast(html, kind='wa'){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<div class="wa ${kind==='sys'?'sys':''}" aria-hidden="true">${kind==='sys'?'✓':'W'}</div><div>${html}</div>`;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+  while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+}
+function wa(v, text){
+  S.messages.push({to:v.id, at:fmtTime(S.clock), text});
+  toast(`<b>WhatsApp to ${esc(v.name)}</b><br>${esc(text)}`);
+}
+
+/* ---------- walkthrough ---------- */
+const TASKS = [
+  {id:'t1', title:'Add a walk-in while on a call', hint:'Try phone 98765 43210, a returning patient.'},
+  {id:'t2', title:'Finish a visit, send in the next', hint:'Dr. Rao: Visit done → Mark paid → Send in.'},
+  {id:'t3', title:'Place a late booked patient', hint:'Orange alert → pick an option → Confirm place.'},
+  {id:'t4', title:'Collect a pending fee', hint:'Payment pending card → Collect fee → Mark paid.'}
+];
+function activeTask(){
+  if (UI.active && !S.tasks[UI.active]) return UI.active;
+  const t = TASKS.find(t => !S.tasks[t.id]);
+  return t ? t.id : null;
+}
+function renderTasks(){
+  const a = activeTask();
+  $('#tasks').innerHTML = TASKS.map((t,i) => `
+    <button type="button" role="listitem" class="task ${S.tasks[t.id]?'done':''}" data-task="${t.id}" ${a===t.id?'aria-current="step"':''}>
+      <span class="n" aria-hidden="true">${S.tasks[t.id]?'✓':i+1}</span>
+      <span><b>${t.title}</b><span>${S.tasks[t.id]?'Done':t.hint}</span></span>
+    </button>`).join('');
+}
+function currentHint(){
+  const a = activeTask();
+  if (!a) return null;
+  if (a==='t1'){
+    if (UI.drawer!=='add') return UI.modal ? null : 'add-btn';
+    const f = UI.form;
+    if (f.phone.length!==10) return 'phone';
+    if (!f.name.trim()) return 'name';
+    if (!f.doctor) return 'doctor';
+    return 'add-submit';
+  }
+  if (a==='t2'){
+    if (UI.modal==='checkout') return UI.co && byId(UI.co.id).doctor==='rao' ? 'mark-paid' : null;
+    if (UI.drawer || UI.modal) return null;
+    if (busy('rao')) return 'rao-done';
+    return queue('rao').length ? 'rao-send' : null;
+  }
+  if (a==='t3'){
+    if (UI.modal==='late') return 'late-confirm';
+    if (UI.drawer || UI.modal) return null;
+    return lateList().length ? 'late-place' : null;
+  }
+  if (a==='t4'){
+    if (UI.modal==='checkout') return UI.co && UI.co.mode==='collect' ? 'mark-paid' : null;
+    if (UI.drawer || UI.modal) return null;
+    if (!pendingList().length) return null;
+    if (UI.tab==='done' && UI.pendingOnly) return 'collect-first';
+    return 'pending-card';
+  }
+}
+function updateHints(){
+  $$('.pulse').forEach(e => e.classList.remove('pulse'));
+  const h = currentHint();
+  if (!h) return;
+  const el = $(`[data-hint="${h}"]`);
+  if (el) el.classList.add('pulse');
+}
+function complete(id){
+  if (S.tasks[id]) return;
+  S.tasks[id] = true;
+  if (UI.active===id) UI.active = null;
+  const t = TASKS.find(t=>t.id===id);
+  setTimeout(() => toast(`<b>Task done:</b> ${esc(t.title)}`, 'sys'), 300);
+}
+
+/* ---------- register render ---------- */
+function statusChip(v){
+  if (v.status==='waiting') return v.unwell ? '<span class="chip bad">Waiting · unwell</span>' : '<span class="chip pri">Waiting</span>';
+  if (v.status==='with') return '<span class="chip ok">With doctor</span>';
+  if (v.status==='booked') return v.lateArrived ? `<span class="chip warn">Arrived late · booked ${fmtTime(v.slot)}</span>` : `<span class="chip">Booked ${fmtTime(v.slot)}</span>`;
+  return v.fee.paid ? '<span class="chip ok">Done · paid</span>' : '<span class="chip bad">Done · fee pending</span>';
+}
+function waitCell(v){
+  if (v.status==='waiting'){ const q = queue(v.doctor); const i = q.indexOf(v); return `<span class="num">${i+1}${['st','nd','rd'][i]||'th'} · ~${waitFor(v.doctor,i)} min</span>`; }
+  if (v.status==='with') return `<span class="num">since ${fmtTime(v.startedAt||S.clock)}</span>`;
+  if (v.status==='booked') return v.lateArrived ? `<span class="num">${S.clock - v.slot} min late</span>` : `<span class="num">${fmtTime(v.slot)}</span>`;
+  return `<span class="num">${rupee(v.fee.amount)}</span>`;
+}
+function rowAction(v, firstPending){
+  if (v.status==='waiting') return `<button class="btn sm ${v.unwell?'':'ghost'}" data-act="unwell" data-id="${v.id}" aria-pressed="${v.unwell}">${v.unwell?'Unwell: on':'Looks unwell'}</button>`;
+  if (v.status==='booked') return v.lateArrived ? `<button class="btn sm warn" data-act="late" data-id="${v.id}">Place patient</button>` : `<button class="btn sm" data-act="arrived" data-id="${v.id}">Mark arrived</button>`;
+  if (v.status==='done' && !v.fee.paid) return `<button class="btn sm pri" data-act="collect" data-id="${v.id}" ${firstPending?'data-hint="collect-first"':''}>Collect fee</button>`;
+  return '<span class="help">—</span>';
+}
+function rowsFor(){
+  const order = {with:0, waiting:1, booked:2, done:3};
+  let list = S.visits.slice();
+  if (UI.docFilter!=='all') list = list.filter(v => v.doctor===UI.docFilter);
+  if (UI.tab!=='all') list = list.filter(v => v.status===UI.tab);
+  if (UI.tab==='done' && UI.pendingOnly) list = list.filter(v => !v.fee.paid);
+  const qpos = v => v.status==='waiting' ? queue(v.doctor).indexOf(v) : 0;
+  return list.sort((a,b) =>
+    order[a.status]-order[b.status] ||
+    (a.status==='booked' ? (b.lateArrived-a.lateArrived) || a.slot-b.slot : 0) ||
+    (a.status==='waiting' ? qpos(a)-qpos(b) || a.doctor.localeCompare(b.doctor) : 0) ||
+    (a.status==='done' ? (a.fee.paid-b.fee.paid) || b.order-a.order : 0) ||
+    a.doctor.localeCompare(b.doctor));
+}
+function docCard(d){
+  const D = DOCS[d], w = withDoc(d), q = queue(d), n = q[0];
+  return `<section class="panel doc" aria-label="${D.name}">
+    <div class="doc-h"><h3>${D.name} <small>${D.room}</small></h3>${w?'<span class="chip ok">Busy</span>':'<span class="chip pri">Free</span>'}</div>
+    <div class="slot ${w?'with':''}">
+      <div class="lbl">With doctor</div>
+      ${w ? `<div class="row"><div class="nm"><b>${esc(w.name)}</b><span>${w.token} · since ${fmtTime(w.startedAt||S.clock)}</span></div>
+        <button class="btn sm pri" data-act="done" data-id="${w.id}" ${d==='rao'?'data-hint="rao-done"':''}>Visit done</button></div>`
+        : `<p class="help">No one is in ${D.room}.</p>`}
+    </div>
+    <div class="slot">
+      <div class="lbl">Up next</div>
+      ${n ? `<div class="row"><div class="nm"><b>${esc(n.name)}</b><span>${n.token}${n.unwell?' · unwell':''}${n.priority===2?' · placed next':''}</span></div>
+        <button class="btn sm ${w?'':'pri'}" data-act="send" data-doc="${d}" ${w?'disabled':''} ${d==='rao'?'data-hint="rao-send"':''}>Send in</button></div>
+        ${w?'<p class="help">Send in unlocks when the current visit is done.</p>':''}`
+        : `<p class="help">No one waiting for ${D.name}.</p>`}
+    </div>
+    ${q.length>1 ? `<p class="then">Then: ${q.slice(1,4).map(v=>esc(v.name.split(' ')[0])).join(', ')}${q.length>4?` and ${q.length-4} more`:''}</p>`:''}
+  </section>`;
+}
+function renderApp(){
+  const c = counts(), late = lateList(), pend = pendingList();
+  const tabs = [['all','All',S.visits.length],['waiting','Waiting',c.waiting],['with','With doctor',c.with],['booked','Booked',c.booked],['done','Done',c.done]];
+  const rows = rowsFor();
+  let firstPendingMarked = false;
+  $('#app').innerHTML = `
+    <div class="app-bar">
+      <div><h2>Today's register</h2><div class="meta">Sat 5 Dec · <span class="num">${fmtTime(S.clock)}</span> · Dr. Mehta and Dr. Rao in</div></div>
+      <div class="grow"></div>
+      <div class="who"><div class="avatar" aria-hidden="true">M</div>Meena, front desk</div>
+      <button class="btn pri" data-act="add" data-hint="add-btn" aria-keyshortcuts="N">+ Add patient</button>
+    </div>
+    <div class="app-body">
+      <div class="stats">
+        <button class="stat" data-act="filter" data-tab="all"><span class="k">Patients left to see</span><span class="v num">${c.left}</span><span class="s">${c.waiting} waiting · ${c.with} with doctor · ${c.booked} booked</span></button>
+        <button class="stat" data-act="filter" data-tab="done"><span class="k">Seen today</span><span class="v num">${c.done}</span><span class="s">Since 9:00 am</span></button>
+        <div class="stat"><span class="k">Paid</span><span class="v num">${rupee(c.paidSum)}</span><span class="s">${c.paidN} visit${c.paidN===1?'':'s'}</span></div>
+        <button class="stat ${c.pendN?'alert':''}" data-act="pending" data-hint="pending-card"><span class="k">Payment pending</span><span class="v num">${c.pendN}</span><span class="s">${c.pendN?rupee(c.pendSum)+' to collect':'All fees collected'}</span></button>
+      </div>
+      ${(late.length||pend.length) ? `<div class="alerts">
+        ${late.map(v => `<div class="alert-row warn" role="status"><span class="dot"></span><p><b>${esc(v.name)}</b> has arrived for ${DOCS[v.doctor].name}. Booked ${fmtTime(v.slot)}, ${S.clock-v.slot} min late.</p><button class="btn sm warn" data-act="late" data-id="${v.id}" data-hint="late-place">Place patient</button></div>`).join('')}
+        ${pend.length ? `<div class="alert-row bad" role="status"><span class="dot"></span><p><b>${pend.length} fee${pend.length>1?'s':''} pending</b> (${rupee(pend.reduce((s,v)=>s+v.fee.amount,0))}): ${pend.map(v=>esc(v.name)).join(', ')}.</p><button class="btn sm" data-act="pending">Show</button></div>`:''}
+      </div>`:''}
+      <div class="main">
+        <section class="panel" aria-label="Queue">
+          <div class="panel-head">
+            <h3>Queue</h3>
+            <div class="tabs" role="tablist" aria-label="Filter by status">
+              ${tabs.map(([k,l,n]) => `<button role="tab" aria-selected="${UI.tab===k}" data-act="tab" data-tab="${k}">${l}<span class="c num">${n}</span></button>`).join('')}
+            </div>
+          </div>
+          <div class="filters">
+            <div class="seg" role="group" aria-label="Doctor">
+              ${[['all','Both doctors'],['mehta','Dr. Mehta'],['rao','Dr. Rao']].map(([k,l]) => `<button aria-pressed="${UI.docFilter===k}" data-act="doc" data-doc="${k}">${l}</button>`).join('')}
+            </div>
+            ${UI.tab==='done' ? `<label class="check"><input type="checkbox" data-act="pendonly" ${UI.pendingOnly?'checked':''}> Fee pending only</label>`:''}
+          </div>
+          <div class="tbl-wrap">
+          ${rows.length ? `<table>
+            <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Place / time</th><th><span class="sr">Action</span></th></tr></thead>
+            <tbody>${rows.map(v => {
+              const fp = !firstPendingMarked && v.status==='done' && !v.fee.paid; if (fp) firstPendingMarked = true;
+              return `<tr class="${v.lateArrived&&v.status==='booked'?'hl':''}">
+                <td class="tok">${v.token}</td>
+                <td><div class="pname">${esc(v.name)}</div><div class="psub"><span class="num">${fmtPhone(v.phone)}</span><span>· ${SOURCES[v.source]}</span></div></td>
+                <td>${DOCS[v.doctor].name}</td>
+                <td>${statusChip(v)}</td>
+                <td>${waitCell(v)}</td>
+                <td style="text-align:right">${rowAction(v, fp)}</td></tr>`;}).join('')}</tbody>
+          </table>` : `<div class="empty">${UI.tab==='done'&&UI.pendingOnly ? 'No fees pending. Every visit today is paid.' : 'No patients here yet. Use Add patient to start the list.'}</div>`}
+          </div>
+        </section>
+        <div class="rail">${docCard('mehta')}${docCard('rao')}</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- Add patient drawer ---------- */
+function openAdd(){
+  UI.form = {source:'walkin', phone:'', name:'', returning:null, doctor:null, slot:'now', unwell:false, wa:true};
+  UI.drawer = 'add'; UI.returnFocus = document.activeElement;
+  const D = $('#drawer');
+  D.innerHTML = `
+    <div class="d-head"><h2 id="drawerTitle">Add patient</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <form class="d-body" id="addForm" autocomplete="off" novalidate>
+      <div class="field"><span class="lbl" id="srcL">How did they reach us?</span>
+        <div class="seg" role="group" aria-labelledby="srcL" id="srcSeg">
+          ${Object.entries(SOURCES).map(([k,l]) => `<button type="button" data-src="${k}" aria-pressed="${k==='walkin'}">${l}</button>`).join('')}
+        </div></div>
+      <div class="field"><label for="fPhone">Phone number</label>
+        <input class="input num" id="fPhone" inputmode="numeric" placeholder="98765 43210" data-hint="phone" maxlength="11">
+        <div id="retBox"><p class="help">Type the number first. Returning patients fill in by themselves.</p></div></div>
+      <div class="field"><label for="fName">Patient name</label><input class="input" id="fName" placeholder="Full name" data-hint="name"></div>
+      <div class="field"><span class="lbl" id="docL">Doctor</span><div class="docpick" role="group" aria-labelledby="docL" id="docPick" data-hint="doctor"></div></div>
+      <div class="field" id="slotField"></div>
+      <label class="switch"><span class="txt"><b>Looks unwell</b><span>Moves them to the top of the doctor's queue</span></span><input type="checkbox" id="fUnwell" role="switch"></label>
+      <div class="preview" id="tokPrev"></div>
+      <label class="check"><input type="checkbox" id="fWa" checked> Send token and wait on WhatsApp</label>
+    </form>
+    <div class="d-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="button" id="addSubmit" data-hint="add-submit" disabled>Add to queue</button></div>`;
+  openLayer(D);
+  refreshAdd();
+  setTimeout(() => $('#fPhone').focus(), 60);
+}
+function refreshAdd(){
+  const f = UI.form;
+  $$('#srcSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src===f.source));
+  $('#docPick').innerHTML = Object.values(DOCS).map(D => {
+    const q = queue(D.id).length; const w = waitFor(D.id, q);
+    return `<button type="button" data-docpick="${D.id}" aria-pressed="${f.doctor===D.id}"><b>${D.name}</b><span>${q} waiting · about ${w} min${f.returning&&f.returning.doctor===D.id?' · seen last time':''}</span></button>`;
+  }).join('');
+  const slots = [['now','Coming now'],['630','10:30 am'],['645','10:45 am'],['660','11:00 am'],['675','11:15 am']];
+  $('#slotField').innerHTML = f.source==='walkin'
+    ? `<span class="lbl">When</span><p class="help">Here now. They join the queue straight away.</p>`
+    : `<label for="fSlot">When will they come?</label><select class="input" id="fSlot">${slots.map(([k,l]) => `<option value="${k}" ${f.slot===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const booked = f.source!=='walkin' && f.slot!=='now';
+  let prev;
+  if (!f.doctor) prev = `<div class="big">–</div><p>Pick a doctor to see the token and wait.</p>`;
+  else {
+    const tok = nextToken(f.doctor);
+    if (booked) prev = `<div class="big">${tok}</div><p><b>Booked ${fmtTime(+f.slot)}</b> with ${DOCS[f.doctor].name}<br><span>Joins the queue when they arrive</span></p>`;
+    else {
+      const q = queue(f.doctor); const pos = f.unwell ? q.filter(v=>v.priority===1).length : q.length;
+      prev = `<div class="big">${tok}</div><p><b>${pos===0?'Next in line':`${pos+1}${['st','nd','rd'][pos]||'th'} in line`}</b> for ${DOCS[f.doctor].name}<br><span>About ${waitFor(f.doctor,pos)} min wait</span></p>`;
+    }
+  }
+  $('#tokPrev').innerHTML = prev;
+  const ok = f.phone.length===10 && f.name.trim() && f.doctor;
+  const btn = $('#addSubmit'); btn.disabled = !ok;
+  btn.textContent = booked ? `Book ${fmtTime(+f.slot)}` : 'Add to queue';
+  updateHints();
+}
+function onPhone(e){
+  const f = UI.form;
+  const digits = e.target.value.replace(/\D/g,'').slice(0,10);
+  f.phone = digits;
+  e.target.value = digits.length>5 ? digits.slice(0,5)+' '+digits.slice(5) : digits;
+  const hit = digits.length===10 ? DIRECTORY[digits] : null;
+  if (hit){
+    f.returning = hit; f.name = hit.name; $('#fName').value = hit.name;
+    if (!f.doctor) f.doctor = hit.doctor;
+    $('#retBox').innerHTML = `<div class="ret">✓ Returning patient: <b>${esc(hit.name)}</b>, last visit ${hit.last} with ${DOCS[hit.doctor].name}</div>`;
+  } else {
+    if (f.returning){ f.name=''; $('#fName').value=''; f.returning=null; }
+    $('#retBox').innerHTML = digits.length===10 ? `<p class="help">New patient. Add their name below.</p>` : `<p class="help">${digits.length?`${10-digits.length} more digit${10-digits.length===1?'':'s'}`:'Type the number first. Returning patients fill in by themselves.'}</p>`;
+  }
+  refreshAdd();
+}
+function submitAdd(){
+  const f = UI.form; if ($('#addSubmit').disabled) return;
+  const booked = f.source!=='walkin' && f.slot!=='now';
+  const tok = nextToken(f.doctor);
+  const v = {id:tok, token:tok, name:f.name.trim(), phone:f.phone, doctor:f.doctor, source:f.source,
+    status: booked?'booked':'waiting', priority: f.unwell?1:3, order:maxOrder()+1, unwell:f.unwell,
+    slot: booked? +f.slot : null, lateArrived:false, fee:{test:false,paid:false,method:null,amount:FEE_CONSULT}, followUp:null};
+  S.visits.push(v);
+  closeLayers();
+  if (booked){ if (f.wa) wa(v, `Sahaj Clinic: booked with ${DOCS[v.doctor].name} at ${fmtTime(v.slot)}. Token ${tok}. We'll message you when it's nearly your turn.`); else toast(`<b>${esc(v.name)}</b> booked for ${fmtTime(v.slot)} · ${tok}`,'sys'); }
+  else {
+    const pos = queue(v.doctor).indexOf(v);
+    if (f.wa) wa(v, `Sahaj Clinic: you're in the queue for ${DOCS[v.doctor].name}. Token ${tok}, about ${waitFor(v.doctor,pos)} min. Live queue: sahaj.clinic/q/${tok}`);
+    else toast(`<b>${esc(v.name)}</b> added · ${tok}`,'sys');
+  }
+  complete('t1');
+  commit();
+}
+
+/* ---------- Late arrival dialog ---------- */
+function lateOptions(v){
+  const q = queue(v.doctor);
+  const mk = (idx, key, title, sub) => {
+    const affected = q.slice(idx);
+    return {key, idx, title, sub, wait: waitFor(v.doctor, idx), affected};
+  };
+  const opts = [];
+  if (q.length >= 1) opts.push(mk(Math.min(1,q.length), 'after', 'After the next patient', q.length ? `After ${q[0].name.split(' ')[0]}` : ''));
+  opts.push(mk(q.length, 'end', 'End of the queue', 'Fair to everyone who came on time'));
+  if (q.length >= 1) opts.push(mk(0, 'next', 'Send in next', 'Before everyone waiting'));
+  return opts;
+}
+function openLate(id){
+  const v = byId(id); UI.modal='late'; UI.late = {id, choice:null, notify:true}; UI.returnFocus = document.activeElement;
+  const opts = lateOptions(v); UI.late.choice = opts[0].key; UI.late.opts = opts;
+  renderLate(); openLayer($('#modal'));
+  setTimeout(() => { const el = $('#modal .opt[aria-checked="true"]'); el && el.focus(); }, 60);
+}
+function renderLate(){
+  const L = UI.late, v = byId(L.id), M = $('#modal');
+  M.innerHTML = `
+    <div class="d-head"><h2 id="modalTitle">Where should ${esc(v.name.split(' ')[0])} go?</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="d-body">
+      <p>${esc(v.name)} (${v.token}) booked ${DOCS[v.doctor].name} for ${fmtTime(v.slot)} and arrived ${S.clock-v.slot} min late. ${queue(v.doctor).length} people are waiting.</p>
+      <div class="opts" role="radiogroup" aria-label="Place in queue">
+        ${L.opts.map((o,i) => `<button type="button" class="opt" role="radio" aria-checked="${L.choice===o.key}" data-opt="${o.key}" tabindex="${L.choice===o.key?0:-1}">
+          <span class="radio" aria-hidden="true"></span>
+          <span><b>${o.title}</b> ${i===0&&o.key==='after'?'<span class="chip pri">Suggested</span>':''}
+          <div class="eff">${esc(o.sub)} · ${esc(v.name.split(' ')[0])} waits about ${o.wait} min</div>
+          <div class="eff">${o.affected.length ? 'Who this affects: ' + o.affected.map(a => `<em>${esc(a.name.split(' ')[0])} +${MIN} min</em>`).join(', ') : 'No one waits longer'}</div></span>
+        </button>`).join('')}
+      </div>
+      <label class="check"><input type="checkbox" id="lNotify" ${L.notify?'checked':''}> Tell ${esc(v.name.split(' ')[0])} and anyone affected on WhatsApp</label>
+    </div>
+    <div class="d-foot"><button class="btn" data-close>Not now</button><button class="btn pri" id="lateConfirm" data-hint="late-confirm">Confirm place</button></div>`;
+  updateHints();
+}
+function insertAt(v, idx){
+  const q = queue(v.doctor);
+  if (!q.length){ v.priority=3; v.order=maxOrder()+1; return; }
+  if (idx===0){ v.priority=Math.min(2,q[0].priority); v.order=q[0].order-1; return; }
+  if (idx>=q.length){ v.priority=3; v.order=maxOrder()+1; return; }
+  const a=q[idx-1], b=q[idx];
+  v.priority = a.priority;
+  v.order = a.priority===b.priority ? (a.order+b.order)/2 : a.order+0.001;
+}
+function confirmLate(){
+  const L = UI.late, v = byId(L.id), o = L.opts.find(o=>o.key===L.choice);
+  const before = Object.fromEntries(queue(v.doctor).map((x,i)=>[x.id,i]));
+  insertAt(v, o.idx);
+  v.status='waiting'; v.lateArrived=false;
+  closeLayers();
+  const q = queue(v.doctor), pos = q.indexOf(v);
+  if (L.notify){
+    wa(v, `Sahaj Clinic: you're ${pos===0?'next':`${pos+1}${['st','nd','rd'][pos]||'th'}`} in line for ${DOCS[v.doctor].name}, about ${waitFor(v.doctor,pos)} min. Live queue: sahaj.clinic/q/${v.token}`);
+    q.forEach((x,i) => { if (x!==v && before[x.id]!==undefined && i>before[x.id]) S.messages.push({to:x.id, at:fmtTime(S.clock), text:`Sahaj Clinic: your wait for ${DOCS[x.doctor].name} is now about ${waitFor(x.doctor,i)} min.`}); });
+  } else toast(`<b>${esc(v.name)}</b> placed ${pos===0?'next':`${pos+1}${['st','nd','rd'][pos]||'th'} in line`}`,'sys');
+  complete('t3');
+  commit();
+}
+
+/* ---------- Checkout dialog ---------- */
+function openCheckout(id, mode){
+  const v = byId(id);
+  UI.modal='checkout'; UI.returnFocus = document.activeElement;
+  UI.co = {id, mode, test: v.fee.test, method: 'upi', follow:'none', receipt:true};
+  renderCheckout(); openLayer($('#modal'));
+  setTimeout(() => { const b = $('#markPaid'); b && b.focus(); }, 60);
+}
+function qrSvg(){
+  let r=''; let s=7;
+  for (let y=0;y<21;y++) for (let x=0;x<21;x++){
+    s = (s*1103515245+12345) & 0x7fffffff;
+    const fin = (x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    const on = fin ? ((x%14<7&&y%14<7) && !( (x%14===1||x%14===5)&&(y%14>0&&y%14<6) ) && !((y%14===1||y%14===5)&&(x%14>0&&x%14<6)) ) : (s>>16)%2===0;
+    if (on) r += `<rect x="${x*4}" y="${y*4}" width="4" height="4"/>`;
+  }
+  return `<svg width="84" height="84" viewBox="0 0 84 84" aria-label="Sample UPI QR code" role="img"><rect width="84" height="84" fill="#fff"/><g fill="#14171C">${r}</g></svg>`;
+}
+function renderCheckout(){
+  const C = UI.co, v = byId(C.id), total = FEE_CONSULT + (C.test?FEE_TEST:0);
+  const collect = C.mode==='collect';
+  const follow = {none:'No follow-up', w1:'In 1 week · 12 Dec', w2:'In 2 weeks · 19 Dec', m1:'In 1 month · 5 Jan'};
+  $('#modal').innerHTML = `
+    <div class="d-head"><h2 id="modalTitle">${collect?'Collect fee':'Visit done'}: ${esc(v.name)}</h2><button class="x" data-close aria-label="Close">×</button></div>
+    <div class="d-body">
+      <p class="help">${v.token} · ${DOCS[v.doctor].name} · ${SOURCES[v.source]}${collect?' · visit finished earlier, fee pending':''}</p>
+      <div class="bill">
+        <div class="li"><span>Consultation</span><b class="num">${rupee(FEE_CONSULT)}</b></div>
+        <label class="li check" style="min-height:44px"><input type="checkbox" id="coTest" ${C.test?'checked':''}><span>Test (blood sugar)</span><b class="num">${rupee(FEE_TEST)}</b></label>
+        <div class="li"><span><b>Total</b></span><span class="tot num" style="flex:none">${rupee(total)}</span></div>
+      </div>
+      <div class="field"><span class="lbl" id="payL">Payment</span>
+        <div class="seg" role="group" aria-labelledby="payL">${[['cash','Cash'],['upi','UPI QR'],['card','Card']].map(([k,l]) => `<button type="button" data-pay="${k}" aria-pressed="${C.method===k}">${l}</button>`).join('')}</div></div>
+      ${C.method==='upi' ? `<div class="qr">${qrSvg()}<p><b>Ask the patient to scan</b><br><span class="help">${rupee(total)} to Sahaj Clinic. Sample QR for the prototype.</span></p></div>`
+        : C.method==='cash' ? `<p class="help">Take ${rupee(total)} in cash, then mark paid.</p>` : `<p class="help">Use the card machine for ${rupee(total)}, then mark paid.</p>`}
+      ${collect ? '' : `<div class="field"><span class="lbl" id="fuL">Follow-up</span>
+        <div class="chips" role="group" aria-labelledby="fuL">${Object.entries(follow).map(([k,l]) => `<button type="button" data-fu="${k}" aria-pressed="${C.follow===k}">${l.split(' · ')[0]}</button>`).join('')}</div>
+        ${C.follow!=='none'?`<p class="help">${follow[C.follow]}. We'll remind them on WhatsApp the day before.</p>`:''}</div>`}
+      <label class="check"><input type="checkbox" id="coReceipt" ${C.receipt?'checked':''}> Send receipt on WhatsApp</label>
+    </div>
+    <div class="d-foot"><button class="btn" id="payLater">${collect?'Not now':'Pay later'}</button><button class="btn pri" id="markPaid" data-hint="mark-paid">Mark paid ${rupee(total)}</button></div>`;
+  updateHints();
+}
+function finishCheckout(paid){
+  const C = UI.co, v = byId(C.id);
+  v.fee.test = C.test; v.fee.amount = FEE_CONSULT + (C.test?FEE_TEST:0);
+  const follow = {w1:'12 Dec', w2:'19 Dec', m1:'5 Jan'}[C.follow];
+  if (C.mode!=='collect') v.followUp = follow || null;
+  closeLayers();
+  if (paid){
+    v.fee.paid = true; v.fee.method = C.method;
+    const how = {cash:'cash',upi:'UPI',card:'card'}[C.method];
+    if (C.receipt) wa(v, `Sahaj Clinic receipt: ${rupee(v.fee.amount)} paid by ${how}.${v.followUp?` Follow-up on ${v.followUp}.`:''}`);
+    else toast(`<b>${esc(v.name)}</b> paid ${rupee(v.fee.amount)}`, 'sys');
+    if (v.doctor==='rao' && C.mode!=='collect') S.flags.raoPaid = true;
+    if (C.mode==='collect') complete('t4');
+  } else {
+    toast(`<b>${esc(v.name)}</b> marked as fee pending (${rupee(v.fee.amount)})`, 'sys');
+  }
+  commit();
+}
+
+/* ---------- actions ---------- */
+function visitDone(id){
+  const v = byId(id); v.status='done'; v.fee.paid=false; v.endedAt=S.clock;
+  S.clock += MIN; commit(false);
+  openCheckout(id, 'done');
+}
+function sendIn(d){
+  if (busy(d)) return;
+  const n = queue(d)[0]; if (!n) return;
+  n.status='with'; n.startedAt=S.clock;
+  wa(n, `Sahaj Clinic: token ${n.token}, please go to ${DOCS[d].room} (${DOCS[d].name}) now.`);
+  if (d==='rao' && S.flags.raoPaid) complete('t2');
+  commit();
+}
+function markArrived(id){
+  const v = byId(id);
+  if (S.clock - v.slot > 10){ v.lateArrived = true; commit(); openLate(id); return; }
+  v.status='waiting'; v.order=maxOrder()+1;
+  const pos = queue(v.doctor).indexOf(v);
+  wa(v, `Sahaj Clinic: you're checked in for ${DOCS[v.doctor].name}. Token ${v.token}, about ${waitFor(v.doctor,pos)} min.`);
+  commit();
+}
+function toggleUnwell(id){
+  const v = byId(id); v.unwell=!v.unwell;
+  if (v.unwell) v.priority=1; else if (v.priority===1) v.priority=3;
+  toast(v.unwell ? `<b>${esc(v.name)}</b> moved to the top for ${DOCS[v.doctor].name}` : `<b>${esc(v.name)}</b> back in arrival order`, 'sys');
+  commit();
+}
+
+/* ---------- layers ---------- */
+function openLayer(el){ $('#scrim').classList.add('on'); el.classList.add('on'); el.setAttribute('aria-hidden','false'); }
+function closeLayers(){
+  $('#scrim').classList.remove('on');
+  ['#drawer','#modal'].forEach(s => { const e=$(s); e.classList.remove('on'); e.setAttribute('aria-hidden','true'); });
+  UI.drawer=null; UI.modal=null;
+  const f = UI.returnFocus; UI.returnFocus=null;
+  setTimeout(() => { if (f && document.contains(f)) f.focus(); }, 0);
+  updateHints();
+}
+function trapFocus(e){
+  const layer = UI.drawer ? $('#drawer') : UI.modal ? $('#modal') : null;
+  if (!layer || e.key!=='Tab') return;
+  const f = $$('button:not([disabled]),input,select,[tabindex="0"]', layer).filter(x => x.offsetParent);
+  if (!f.length) return;
+  const first=f[0], last=f[f.length-1];
+  if (e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+}
+
+/* ---------- Neha's phone ---------- */
+function renderNeha(){
+  const v = byId('A-04'); if (!v) return;
+  const D = DOCS[v.doctor];
+  const msgs = S.messages.filter(m => m.to===v.id);
+  let card;
+  if (v.status==='booked' && !v.lateArrived) card = `<div class="state">Booked for ${fmtTime(v.slot)}</div><p class="help">We'll message you when it's nearly your turn.</p>`;
+  else if (v.status==='booked') card = `<div class="state">You're checked in</div><p class="help">The front desk is finding your place in the queue. This page updates by itself.</p>`;
+  else if (v.status==='waiting'){
+    const q = queue(v.doctor), pos = q.indexOf(v), w = withDoc(v.doctor);
+    card = `<div class="state">${pos===0?'You\'re next':`${pos} ${pos===1?'person':'people'} ahead of you`}</div>
+      <div class="grid2"><div class="cell"><span>Place in line</span><b class="num">${pos+1}</b></div><div class="cell"><span>About</span><b class="num">${waitFor(v.doctor,pos)} min</b></div></div>
+      <div><p class="help" style="margin-bottom:6px">${D.name}'s line</p><div class="line-vis" aria-hidden="true">${w?`<i class="cur">${w.token.split('-')[1]}</i>`:''}${q.map(x => `<i class="${x===v?'me':''}">${x===v?'You':x.token.split('-')[1]}</i>`).join('')}</div></div>
+      <p class="help">No need to ask at the desk. We'll message you when it's your turn.</p>`;
+  }
+  else if (v.status==='with') card = `<div class="state" style="color:var(--ok)">Please go to ${D.room} now</div><p class="help">${D.name} is ready for you.</p>`;
+  else card = `<div class="state">Visit complete</div><p class="help">${v.fee.paid?`Paid ${rupee(v.fee.amount)}. Receipt sent on WhatsApp.`:`Fee of ${rupee(v.fee.amount)} to pay at the desk.`}${v.followUp?` Follow-up on ${v.followUp}.`:''}</p>`;
+  $('#nehaPhone').innerHTML = `
+    <div class="ph-bar"><div class="avatar" aria-hidden="true">S</div><div><b>Sahaj Clinic</b><span>Live queue · ${fmtTime(S.clock)}</span></div></div>
+    <div class="live ${v.status==='with'?'called':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="help">Token for ${esc(v.name)}</span><div class="tokbig num">${v.token}</div></div><span class="chip">${D.name}</span></div>
+      ${card}
+    </div>
+    <div class="thread"><div class="day">WhatsApp messages</div>
+      ${msgs.slice(-5).map(m => `<div class="bubble">${esc(m.text)}<time>${esc(m.at)}</time></div>`).join('')}
+    </div>`;
+}
+
+/* ---------- spec swatches ---------- */
+function renderSwatches(){
+  const sw = [['bg','#F6F7F9','Page background'],['surface','#FFFFFF','Cards, drawer'],['line','#E3E6EB','Borders'],['line2','#D5D9DF','Input borders'],['ink','#14171C','Text'],['muted','#5B6470','Secondary text'],['pri','#1F5FD1','Actions, focus'],['pri-soft','#EEF2FA','Selected'],['ok','#1E6B40','With doctor, paid'],['warn','#9A3412','Late'],['bad','#B42318','Unwell, fee pending']];
+  $('#swatches').innerHTML = sw.map(([n,h,u]) => `<div class="sw"><i style="background:${h}"></i><div><b>--${n}</b><span>${h} · ${u}</span></div></div>`).join('');
+}
+
+/* ---------- glue ---------- */
+function commit(saveIt=true){ if (saveIt) save(); else save(); renderApp(); renderTasks(); renderNeha(); updateHints(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-task],[data-close],[data-src],[data-docpick],[data-opt],[data-pay],[data-fu],#addSubmit,#lateConfirm,#markPaid,#payLater,#resetBtn,#scrim');
+  if (!t) return;
+  if (t.id==='scrim' || t.hasAttribute('data-close')) return closeLayers();
+  if (t.id==='resetBtn'){ S = seed(); UI.tab='all'; UI.docFilter='all'; UI.pendingOnly=false; UI.active=null; closeLayers(); commit(); toast('Prototype reset to the morning\'s sample data','sys'); return; }
+  if (t.dataset.task){ UI.active = S.tasks[t.dataset.task] ? null : t.dataset.task; renderTasks(); updateHints(); return; }
+  if (t.dataset.src){ UI.form.source=t.dataset.src; if (t.dataset.src==='walkin') UI.form.slot='now'; return refreshAdd(); }
+  if (t.dataset.docpick){ UI.form.doctor=t.dataset.docpick; return refreshAdd(); }
+  if (t.id==='addSubmit') return submitAdd();
+  if (t.dataset.opt){ UI.late.choice=t.dataset.opt; renderLate(); $('#modal .opt[aria-checked="true"]').focus(); return; }
+  if (t.id==='lateConfirm') return confirmLate();
+  if (t.dataset.pay){ UI.co.method=t.dataset.pay; return renderCheckout(); }
+  if (t.dataset.fu){ UI.co.follow=t.dataset.fu; return renderCheckout(); }
+  if (t.id==='markPaid') return finishCheckout(true);
+  if (t.id==='payLater') return finishCheckout(false);
+  const a = t.dataset.act;
+  if (a==='add') return openAdd();
+  if (a==='tab'){ UI.tab=t.dataset.tab; if (UI.tab!=='done') UI.pendingOnly=false; return commit(); }
+  if (a==='filter'){ UI.tab=t.dataset.tab; UI.pendingOnly=false; return commit(); }
+  if (a==='doc'){ UI.docFilter=t.dataset.doc; return commit(); }
+  if (a==='pending'){ UI.tab='done'; UI.pendingOnly=true; UI.docFilter='all'; commit(); const r=$('[data-hint="collect-first"]'); r && r.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+  if (a==='done') return visitDone(t.dataset.id);
+  if (a==='send') return sendIn(t.dataset.doc);
+  if (a==='late') return openLate(t.dataset.id);
+  if (a==='arrived') return markArrived(t.dataset.id);
+  if (a==='collect') return openCheckout(t.dataset.id,'collect');
+  if (a==='unwell') return toggleUnwell(t.dataset.id);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act==='pendonly'){ UI.pendingOnly=t.checked; return commit(); }
+  if (t.id==='fSlot'){ UI.form.slot=t.value; return refreshAdd(); }
+  if (t.id==='fUnwell'){ UI.form.unwell=t.checked; return refreshAdd(); }
+  if (t.id==='fWa'){ UI.form.wa=t.checked; return; }
+  if (t.id==='lNotify'){ UI.late.notify=t.checked; return; }
+  if (t.id==='coTest'){ UI.co.test=t.checked; return renderCheckout(); }
+  if (t.id==='coReceipt'){ UI.co.receipt=t.checked; return; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id==='fPhone') return onPhone(e);
+  if (e.target.id==='fName'){ UI.form.name=e.target.value; if (UI.form.returning && e.target.value!==UI.form.returning.name) UI.form.returning=null; refreshAdd(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && (UI.drawer||UI.modal)) return closeLayers();
+  trapFocus(e);
+  if (UI.modal==='late' && ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key) && e.target.closest('.opt')){
+    e.preventDefault(); const ks = UI.late.opts.map(o=>o.key); let i = ks.indexOf(UI.late.choice);
+    i = (i + (e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1) + ks.length) % ks.length;
+    UI.late.choice = ks[i]; renderLate(); $('#modal .opt[aria-checked="true"]').focus();
+  }
+  if (e.key==='Enter' && UI.drawer==='add' && e.target.matches('#addForm input')){ e.preventDefault(); submitAdd(); }
+  if ((e.key==='n'||e.key==='N') && !UI.drawer && !UI.modal && !e.target.matches('input,select,textarea') && !e.metaKey && !e.ctrlKey && route()==='build'){ e.preventDefault(); openAdd(); }
+});
+
+/* ---------- routing ---------- */
+function route(){ const h = location.hash.replace('#',''); return ['build','neha','spec'].includes(h) ? h : (h.startsWith('s-') ? 'spec' : 'build'); }
+function showRoute(){
+  const r = route();
+  $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+r));
+  $$('.pages a').forEach(a => a.dataset.page===r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  if (r==='neha') renderNeha();
+  if (!location.hash.startsWith('#s-')) window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', showRoute);
+
+renderSwatches(); commit(); showRoute();
+})();
+</script>
+</body>
+</html>
