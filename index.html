@@ -75,15 +75,21 @@ p{margin:0}
 .walk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px;flex-wrap:wrap}
 .walk-head h1{font-size:var(--t20)}
 .walk-head p{color:var(--muted);margin-top:2px}
-.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.task{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:12px 14px;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
-.task[aria-current="step"]{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
-.task .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:var(--t12);font-weight:600;color:var(--muted)}
+.walk-tools{display:flex;align-items:center;gap:14px}
+.progress{display:flex;align-items:center;gap:8px;font-size:var(--t13);color:var(--muted)}
+.progress .bar{width:96px;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--ok);border-radius:inherit;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;margin-bottom:20px}
+.task{text-align:left;background:var(--surface);border:0;padding:14px 16px;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;position:relative;transition:background .15s}
+.task:hover{background:#FBFCFD}
+.task[aria-current="step"]{background:var(--pri-s)}
+.task[aria-current="step"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--pri)}
+.task .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:var(--t12);font-weight:600;color:var(--muted);background:var(--surface);transition:background .2s,border-color .2s}
 .task[aria-current="step"] .n{border-color:var(--pri);color:var(--pri)}
 .task.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
 .task b{display:block;font-weight:600;font-size:var(--t14)}
 .task span{display:block;color:var(--muted);font-size:var(--t13);margin-top:2px}
-.task.done b{color:var(--muted)}
+.task.done b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line2)}
 
 /* ---------- App frame ---------- */
 .app{background:var(--surface);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden}
@@ -94,20 +100,33 @@ p{margin:0}
 .who{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:var(--t13)}
 .avatar{width:32px;height:32px;border-radius:50%;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;font-weight:600;font-size:var(--t13)}
 .app-body{padding:20px;background:var(--bg);display:grid;gap:16px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;text-align:left;display:grid;gap:2px}
-button.stat:hover{border-color:var(--line2);background:#FBFCFD}
+.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.25fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
+.stat{background:var(--surface);border:0;padding:16px 20px;text-align:left;display:grid;gap:2px;align-content:start;transition:background .15s}
+button.stat:hover{background:#FBFCFD}
+button.stat .k::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:0;transition:opacity .15s,transform .2s cubic-bezier(.22,1,.36,1)}
+button.stat:hover .k::after{opacity:.7;transform:rotate(45deg) translate(1px,-3px)}
 .stat .k{font-size:var(--t13);color:var(--muted);font-weight:500}
-.stat .v{font-size:var(--t26);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.stat .v{font-size:var(--t20);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.stat.lead .v{font-size:var(--t26);font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .stat .s{font-size:var(--t12);color:var(--muted)}
-.stat.alert .v{color:var(--bad)}
+.stat.alert{background:var(--bad-s)}
+button.stat.alert:hover{background:#FBE2E2}
+.stat.alert .k,.stat.alert .v{color:var(--bad)}
+.stat .v.bump{animation:bump .5s cubic-bezier(.22,1,.36,1)}
+@keyframes bump{0%{transform:translateY(4px);opacity:.3}100%{transform:none;opacity:1}}
 .alerts{display:grid;gap:8px}
-.alert-row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:var(--r3);border:1px solid transparent}
+.alert-row{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:var(--r3);border:1px solid transparent;animation:tin .3s cubic-bezier(.22,1,.36,1)}
 .alert-row.warn{background:var(--warn-s);border-color:#F6D3B8;color:var(--warn)}
 .alert-row.bad{background:var(--bad-s);border-color:#F5C6C2;color:var(--bad)}
 .alert-row p{flex:1;color:var(--ink)}
 .alert-row p b{font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.ico{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface)}
+.ico svg{width:16px;height:16px}
+kbd{font:500 11px/1 Inter,system-ui,sans-serif;padding:3px 5px;border-radius:4px;border:1px solid rgba(255,255,255,.45);opacity:.9}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn{transition:background .15s,border-color .15s,transform .1s}
+tr.flash td{animation:flash 1.8s cubic-bezier(.22,1,.36,1)}
+@keyframes flash{0%{background:var(--pri-s)}100%{background:transparent}}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3)}
 .panel-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -127,7 +146,8 @@ th{text-align:left;font-size:var(--t12);font-weight:500;color:var(--muted);paddi
 td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tr.hl td{background:#FFFAF5}
-.tok{font-weight:700;font-variant-numeric:tabular-nums}
+.tok{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.app-body{grid-template-columns:minmax(0,1fr)}
 .pname{font-weight:500}
 .psub{font-size:var(--t12);color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
 .num{font-variant-numeric:tabular-nums}
@@ -137,19 +157,29 @@ tr.hl td{background:#FFFAF5}
 .doc-h{display:flex;align-items:center;gap:8px}
 .doc-h h3{font-size:var(--t16);flex:1}
 .doc-h small{color:var(--muted);font-weight:400;font-size:var(--t13)}
-.slot{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;display:grid;gap:8px}
+.doc{padding:0;gap:0}
+.doc-h{padding:14px 16px 12px}
+.slot{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
 .slot .lbl{font-size:var(--t12);color:var(--muted);font-weight:500}
 .slot .row{display:flex;align-items:center;gap:10px}
 .slot .row .nm{flex:1;min-width:0}
 .slot .row .nm b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .row .nm span{font-size:var(--t12);color:var(--muted)}
-.slot.with{background:var(--ok-s);border-color:transparent}
-.then{font-size:var(--t13);color:var(--muted)}
-
+.slot.with{background:var(--ok-s)}
+.pav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:var(--t13);font-weight:600;flex:none;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.slot.with .pav{background:var(--surface);color:var(--ok);border-color:transparent}
+.meter{display:grid;gap:4px}
+.meter .track{height:4px;border-radius:999px;background:rgba(30,107,64,.15);overflow:hidden}
+.meter .track i{display:block;height:100%;background:var(--ok);border-radius:inherit;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.meter.over .track{background:rgba(154,52,18,.15)}
+.meter.over .track i{background:var(--warn)}
+.meter span{font-size:var(--t12);color:var(--ok)}
+.meter.over span{color:var(--warn)}
+.then{font-size:var(--t13);color:var(--muted);padding:10px 16px 14px;border-top:1px solid var(--line)}
 /* ---------- Drawer & dialogs ---------- */
 .scrim{position:fixed;inset:0;background:var(--overlay);z-index:50;display:none}
 .scrim.on{display:block}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:60;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;border-left:1px solid var(--line)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:60;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1);box-shadow:-12px 0 32px rgba(20,23,28,.08);border-left:1px solid var(--line)}
 .drawer.on{transform:none}
 .d-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
 .d-head h2{font-size:var(--t20);flex:1}
@@ -175,7 +205,8 @@ tr.hl td{background:#FFFAF5}
 .preview .big{font-size:var(--t26);font-weight:700;color:var(--pri);font-variant-numeric:tabular-nums}
 .preview p{font-size:var(--t13);color:var(--ink)}
 .preview p span{color:var(--muted)}
-.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);opacity:0;pointer-events:none;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);border-radius:var(--r4);z-index:60;transition:opacity .15s,transform .15s;display:flex;flex-direction:column}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);opacity:0;pointer-events:none;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--surface);border-radius:var(--r4);z-index:60;transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;box-shadow:0 24px 48px rgba(20,23,28,.16)}
+.scrim{transition:opacity .2s}
 .modal.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
 .opts{display:grid;gap:8px}
 .opt{display:grid;grid-template-columns:20px 1fr;gap:10px;text-align:left;border:1px solid var(--line2);border-radius:var(--r2);padding:12px;background:var(--surface)}
@@ -259,7 +290,7 @@ tr.hl td{background:#FFFAF5}
 
 /* ---------- Responsive ---------- */
 @media (max-width:1100px){
-  .main{grid-template-columns:1fr}
+  .main{grid-template-columns:minmax(0,1fr)}
   .rail{grid-template-columns:1fr 1fr}
   .tasks{grid-template-columns:1fr 1fr}
 }
@@ -279,6 +310,8 @@ tr.hl td{background:#FFFAF5}
   .app-body{padding:12px}
   .app-bar{padding:12px}
   .app-bar .btn.pri{width:100%}
+  kbd{display:none}
+  .walk-tools{width:100%;justify-content:space-between}
   .stat .v{font-size:var(--t20)}
   .alert-row{flex-wrap:wrap}
 }
@@ -305,7 +338,10 @@ tr.hl td{background:#FFFAF5}
         <h1>Try the four moments Meena handles every morning</h1>
         <p>Pick a task. The next thing to click glows blue. Everything is live sample data.</p>
       </div>
-      <button class="btn sm" id="resetBtn" type="button">Reset prototype</button>
+      <div class="walk-tools">
+        <div class="progress" id="progress"></div>
+        <button class="btn sm" id="resetBtn" type="button">Reset prototype</button>
+      </div>
     </div>
     <div class="tasks" id="tasks" role="list"></div>
     <section class="app" aria-label="Today's register" id="app"></section>
@@ -594,7 +630,9 @@ function seed(){
 }
 
 let S = load() || seed();
-const UI = {tab:'all', docFilter:'all', pendingOnly:false, active:null, drawer:null, modal:null};
+const UI = {tab:'all', docFilter:'all', pendingOnly:false, active:null, drawer:null, modal:null, flash:new Set(), prev:{}};
+const flash = (...ids) => ids.forEach(id => id && UI.flash.add(id));
+function bump(key, val){ const changed = key in UI.prev && UI.prev[key] !== val; UI.prev[key] = val; return changed ? 'bump' : ''; }
 
 function load(){ try { const j = localStorage.getItem(STORE); return j ? JSON.parse(j) : null; } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e){} }
@@ -650,6 +688,8 @@ function renderTasks(){
       <span class="n" aria-hidden="true">${S.tasks[t.id]?'✓':i+1}</span>
       <span><b>${t.title}</b><span>${S.tasks[t.id]?'Done':t.hint}</span></span>
     </button>`).join('');
+  const n = TASKS.filter(t => S.tasks[t.id]).length;
+  $('#progress').innerHTML = `<span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-label="Tasks done"><i style="width:${n*25}%"></i></span><span class="num">${n} of 4 done</span>`;
 }
 function currentHint(){
   const a = activeTask();
@@ -713,7 +753,7 @@ function rowAction(v, firstPending){
   if (v.status==='waiting') return `<button class="btn sm ${v.unwell?'':'ghost'}" data-act="unwell" data-id="${v.id}" aria-pressed="${v.unwell}">${v.unwell?'Unwell: on':'Looks unwell'}</button>`;
   if (v.status==='booked') return v.lateArrived ? `<button class="btn sm warn" data-act="late" data-id="${v.id}">Place patient</button>` : `<button class="btn sm" data-act="arrived" data-id="${v.id}">Mark arrived</button>`;
   if (v.status==='done' && !v.fee.paid) return `<button class="btn sm pri" data-act="collect" data-id="${v.id}" ${firstPending?'data-hint="collect-first"':''}>Collect fee</button>`;
-  return '<span class="help">—</span>';
+  return '';
 }
 function rowsFor(){
   const order = {with:0, waiting:1, booked:2, done:3};
@@ -729,26 +769,37 @@ function rowsFor(){
     (a.status==='done' ? (a.fee.paid-b.fee.paid) || b.order-a.order : 0) ||
     a.doctor.localeCompare(b.doctor));
 }
+const initials = n => n.split(' ').map(p => p[0]).slice(0,2).join('');
 function docCard(d){
   const D = DOCS[d], w = withDoc(d), q = queue(d), n = q[0];
+  let meter = '';
+  if (w){
+    const el = Math.max(0, S.clock - (w.startedAt ?? S.clock)), over = el > MIN;
+    meter = `<div class="meter ${over?'over':''}"><div class="track"><i style="width:${Math.min(100, el/MIN*100)}%"></i></div>
+      <span class="num">${over ? `${el} min, running ${el-MIN} min over` : `${el} of about ${MIN} min`}</span></div>`;
+  }
   return `<section class="panel doc" aria-label="${D.name}">
-    <div class="doc-h"><h3>${D.name} <small>${D.room}</small></h3>${w?'<span class="chip ok">Busy</span>':'<span class="chip pri">Free</span>'}</div>
+    <div class="doc-h"><h3>${D.name} <small>${D.room}</small></h3>${w?'<span class="chip ok">In consultation</span>':'<span class="chip pri">Free</span>'}</div>
     <div class="slot ${w?'with':''}">
       <div class="lbl">With doctor</div>
-      ${w ? `<div class="row"><div class="nm"><b>${esc(w.name)}</b><span>${w.token} · since ${fmtTime(w.startedAt||S.clock)}</span></div>
-        <button class="btn sm pri" data-act="done" data-id="${w.id}" ${d==='rao'?'data-hint="rao-done"':''}>Visit done</button></div>`
-        : `<p class="help">No one is in ${D.room}.</p>`}
+      ${w ? `<div class="row"><span class="pav" aria-hidden="true">${esc(initials(w.name))}</span><div class="nm"><b>${esc(w.name)}</b><span>${w.token} · since ${fmtTime(w.startedAt||S.clock)}</span></div>
+        <button class="btn sm pri" data-act="done" data-id="${w.id}" ${d==='rao'?'data-hint="rao-done"':''}>Visit done</button></div>${meter}`
+        : `<p class="help">${D.room} is free.${n?` Send ${esc(n.name.split(' ')[0])} in when ready.`:''}</p>`}
     </div>
     <div class="slot">
       <div class="lbl">Up next</div>
-      ${n ? `<div class="row"><div class="nm"><b>${esc(n.name)}</b><span>${n.token}${n.unwell?' · unwell':''}${n.priority===2?' · placed next':''}</span></div>
+      ${n ? `<div class="row"><span class="pav" aria-hidden="true">${esc(initials(n.name))}</span><div class="nm"><b>${esc(n.name)}</b><span>${n.token}${n.unwell?' · unwell':''}${n.priority===2?' · placed next':''}</span></div>
         <button class="btn sm ${w?'':'pri'}" data-act="send" data-doc="${d}" ${w?'disabled':''} ${d==='rao'?'data-hint="rao-send"':''}>Send in</button></div>
         ${w?'<p class="help">Send in unlocks when the current visit is done.</p>':''}`
         : `<p class="help">No one waiting for ${D.name}.</p>`}
     </div>
-    ${q.length>1 ? `<p class="then">Then: ${q.slice(1,4).map(v=>esc(v.name.split(' ')[0])).join(', ')}${q.length>4?` and ${q.length-4} more`:''}</p>`:''}
+    ${q.length>1 ? `<p class="then">Then ${q.slice(1,4).map(v=>esc(v.name.split(' ')[0])).join(', ')}${q.length>4?` and ${q.length-4} more`:''}</p>`:''}
   </section>`;
 }
+const ICONS = {
+  clock:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.2 1.4" stroke-linecap="round"/></svg>',
+  fee:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h7M4.5 6h7M6 3c2.6 0 3.6 1.2 3.6 3S8.4 9 6 9h-1.5l5 4.5"/></svg>'
+};
 function renderApp(){
   const c = counts(), late = lateList(), pend = pendingList();
   const tabs = [['all','All',S.visits.length],['waiting','Waiting',c.waiting],['with','With doctor',c.with],['booked','Booked',c.booked],['done','Done',c.done]];
@@ -759,18 +810,18 @@ function renderApp(){
       <div><h2>Today's register</h2><div class="meta">Sat 5 Dec · <span class="num">${fmtTime(S.clock)}</span> · Dr. Mehta and Dr. Rao in</div></div>
       <div class="grow"></div>
       <div class="who"><div class="avatar" aria-hidden="true">M</div>Meena, front desk</div>
-      <button class="btn pri" data-act="add" data-hint="add-btn" aria-keyshortcuts="N">+ Add patient</button>
+      <button class="btn pri" data-act="add" data-hint="add-btn" aria-keyshortcuts="N"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Add patient <kbd aria-hidden="true">N</kbd></button>
     </div>
     <div class="app-body">
       <div class="stats">
-        <button class="stat" data-act="filter" data-tab="all"><span class="k">Patients left to see</span><span class="v num">${c.left}</span><span class="s">${c.waiting} waiting · ${c.with} with doctor · ${c.booked} booked</span></button>
-        <button class="stat" data-act="filter" data-tab="done"><span class="k">Seen today</span><span class="v num">${c.done}</span><span class="s">Since 9:00 am</span></button>
-        <div class="stat"><span class="k">Paid</span><span class="v num">${rupee(c.paidSum)}</span><span class="s">${c.paidN} visit${c.paidN===1?'':'s'}</span></div>
-        <button class="stat ${c.pendN?'alert':''}" data-act="pending" data-hint="pending-card"><span class="k">Payment pending</span><span class="v num">${c.pendN}</span><span class="s">${c.pendN?rupee(c.pendSum)+' to collect':'All fees collected'}</span></button>
+        <button class="stat lead" data-act="filter" data-tab="all"><span class="k">Patients left to see</span><span class="v num ${bump('left',c.left)}">${c.left}</span><span class="s">${c.waiting} waiting · ${c.with} with doctor · ${c.booked} booked</span></button>
+        <button class="stat" data-act="filter" data-tab="done"><span class="k">Seen today</span><span class="v num ${bump('done',c.done)}">${c.done}</span><span class="s">Since 9:00 am</span></button>
+        <div class="stat"><span class="k">Paid</span><span class="v num ${bump('paid',c.paidSum)}">${rupee(c.paidSum)}</span><span class="s">${c.paidN} visit${c.paidN===1?'':'s'}</span></div>
+        <button class="stat ${c.pendN?'alert':''}" data-act="pending" data-hint="pending-card"><span class="k">Payment pending</span><span class="v num ${bump('pend',c.pendN)}">${c.pendN?`${c.pendN} · ${rupee(c.pendSum)}`:'None'}</span><span class="s">${c.pendN?'Tap to collect':'All fees collected'}</span></button>
       </div>
       ${(late.length||pend.length) ? `<div class="alerts">
-        ${late.map(v => `<div class="alert-row warn" role="status"><span class="dot"></span><p><b>${esc(v.name)}</b> has arrived for ${DOCS[v.doctor].name}. Booked ${fmtTime(v.slot)}, ${S.clock-v.slot} min late.</p><button class="btn sm warn" data-act="late" data-id="${v.id}" data-hint="late-place">Place patient</button></div>`).join('')}
-        ${pend.length ? `<div class="alert-row bad" role="status"><span class="dot"></span><p><b>${pend.length} fee${pend.length>1?'s':''} pending</b> (${rupee(pend.reduce((s,v)=>s+v.fee.amount,0))}): ${pend.map(v=>esc(v.name)).join(', ')}.</p><button class="btn sm" data-act="pending">Show</button></div>`:''}
+        ${late.map(v => `<div class="alert-row warn" role="status"><span class="ico">${ICONS.clock}</span><p><b>${esc(v.name)}</b> has arrived for ${DOCS[v.doctor].name}. Booked ${fmtTime(v.slot)}, ${S.clock-v.slot} min late.</p><button class="btn sm warn" data-act="late" data-id="${v.id}" data-hint="late-place">Place patient</button></div>`).join('')}
+        ${pend.length ? `<div class="alert-row bad" role="status"><span class="ico">${ICONS.fee}</span><p><b>${pend.length} fee${pend.length>1?'s':''} pending</b> (${rupee(pend.reduce((s,v)=>s+v.fee.amount,0))}): ${pend.map(v=>esc(v.name)).join(', ')}.</p><button class="btn sm" data-act="pending">Show</button></div>`:''}
       </div>`:''}
       <div class="main">
         <section class="panel" aria-label="Queue">
@@ -791,7 +842,7 @@ function renderApp(){
             <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Place / time</th><th><span class="sr">Action</span></th></tr></thead>
             <tbody>${rows.map(v => {
               const fp = !firstPendingMarked && v.status==='done' && !v.fee.paid; if (fp) firstPendingMarked = true;
-              return `<tr class="${v.lateArrived&&v.status==='booked'?'hl':''}">
+              return `<tr class="${v.lateArrived&&v.status==='booked'?'hl':''} ${UI.flash.has(v.id)?'flash':''}">
                 <td class="tok">${v.token}</td>
                 <td><div class="pname">${esc(v.name)}</div><div class="psub"><span class="num">${fmtPhone(v.phone)}</span><span>· ${SOURCES[v.source]}</span></div></td>
                 <td>${DOCS[v.doctor].name}</td>
@@ -846,7 +897,7 @@ function refreshAdd(){
     : `<label for="fSlot">When will they come?</label><select class="input" id="fSlot">${slots.map(([k,l]) => `<option value="${k}" ${f.slot===k?'selected':''}>${l}</option>`).join('')}</select>`;
   const booked = f.source!=='walkin' && f.slot!=='now';
   let prev;
-  if (!f.doctor) prev = `<div class="big">–</div><p>Pick a doctor to see the token and wait.</p>`;
+  if (!f.doctor) prev = `<div class="big" style="color:var(--line2)">A/B</div><p>Pick a doctor to see the token and wait.</p>`;
   else {
     const tok = nextToken(f.doctor);
     if (booked) prev = `<div class="big">${tok}</div><p><b>Booked ${fmtTime(+f.slot)}</b> with ${DOCS[f.doctor].name}<br><span>Joins the queue when they arrive</span></p>`;
@@ -884,7 +935,7 @@ function submitAdd(){
   const v = {id:tok, token:tok, name:f.name.trim(), phone:f.phone, doctor:f.doctor, source:f.source,
     status: booked?'booked':'waiting', priority: f.unwell?1:3, order:maxOrder()+1, unwell:f.unwell,
     slot: booked? +f.slot : null, lateArrived:false, fee:{test:false,paid:false,method:null,amount:FEE_CONSULT}, followUp:null};
-  S.visits.push(v);
+  S.visits.push(v); flash(v.id);
   closeLayers();
   if (booked){ if (f.wa) wa(v, `Sahaj Clinic: booked with ${DOCS[v.doctor].name} at ${fmtTime(v.slot)}. Token ${tok}. We'll message you when it's nearly your turn.`); else toast(`<b>${esc(v.name)}</b> booked for ${fmtTime(v.slot)} · ${tok}`,'sys'); }
   else {
@@ -947,7 +998,7 @@ function confirmLate(){
   const L = UI.late, v = byId(L.id), o = L.opts.find(o=>o.key===L.choice);
   const before = Object.fromEntries(queue(v.doctor).map((x,i)=>[x.id,i]));
   insertAt(v, o.idx);
-  v.status='waiting'; v.lateArrived=false;
+  v.status='waiting'; v.lateArrived=false; flash(v.id, ...o.affected.map(a=>a.id));
   closeLayers();
   const q = queue(v.doctor), pos = q.indexOf(v);
   if (L.notify){
@@ -1006,6 +1057,7 @@ function finishCheckout(paid){
   v.fee.test = C.test; v.fee.amount = FEE_CONSULT + (C.test?FEE_TEST:0);
   const follow = {w1:'12 Dec', w2:'19 Dec', m1:'5 Jan'}[C.follow];
   if (C.mode!=='collect') v.followUp = follow || null;
+  flash(v.id);
   closeLayers();
   if (paid){
     v.fee.paid = true; v.fee.method = C.method;
@@ -1029,7 +1081,7 @@ function visitDone(id){
 function sendIn(d){
   if (busy(d)) return;
   const n = queue(d)[0]; if (!n) return;
-  n.status='with'; n.startedAt=S.clock;
+  n.status='with'; n.startedAt=S.clock; flash(n.id);
   wa(n, `Sahaj Clinic: token ${n.token}, please go to ${DOCS[d].room} (${DOCS[d].name}) now.`);
   if (d==='rao' && S.flags.raoPaid) complete('t2');
   commit();
@@ -1037,13 +1089,13 @@ function sendIn(d){
 function markArrived(id){
   const v = byId(id);
   if (S.clock - v.slot > 10){ v.lateArrived = true; commit(); openLate(id); return; }
-  v.status='waiting'; v.order=maxOrder()+1;
+  v.status='waiting'; v.order=maxOrder()+1; flash(v.id);
   const pos = queue(v.doctor).indexOf(v);
   wa(v, `Sahaj Clinic: you're checked in for ${DOCS[v.doctor].name}. Token ${v.token}, about ${waitFor(v.doctor,pos)} min.`);
   commit();
 }
 function toggleUnwell(id){
-  const v = byId(id); v.unwell=!v.unwell;
+  const v = byId(id); v.unwell=!v.unwell; flash(v.id);
   if (v.unwell) v.priority=1; else if (v.priority===1) v.priority=3;
   toast(v.unwell ? `<b>${esc(v.name)}</b> moved to the top for ${DOCS[v.doctor].name}` : `<b>${esc(v.name)}</b> back in arrival order`, 'sys');
   commit();
@@ -1104,7 +1156,7 @@ function renderSwatches(){
 }
 
 /* ---------- glue ---------- */
-function commit(saveIt=true){ if (saveIt) save(); else save(); renderApp(); renderTasks(); renderNeha(); updateHints(); }
+function commit(){ save(); renderApp(); UI.flash.clear(); renderTasks(); renderNeha(); updateHints(); }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act],[data-task],[data-close],[data-src],[data-docpick],[data-opt],[data-pay],[data-fu],#addSubmit,#lateConfirm,#markPaid,#payLater,#resetBtn,#scrim');
